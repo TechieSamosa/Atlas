@@ -1,0 +1,28 @@
+[build-system]
+requires = ["scikit-build-core>=0.12,<0.13"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "atlas-exec"
+version = "0.1.0.dev0"
+description = "Validate task graphs for Atlas batch workflows"
+readme = "docs/validation.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic>=2.10,<3", "PyYAML>=6.0.2,<7"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+atlas-exec = "atlas_exec.cli:main"
+
+[tool.scikit-build]
+cmake.version = ">=3.20"
+wheel.packages = ["python/atlas_exec"]
+# Remove both overrides when the Linux runner is installed by CMake.
+wheel.cmake = false
+wheel.platlib = false
+sdist.exclude = ["*.tex", "*.pdf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

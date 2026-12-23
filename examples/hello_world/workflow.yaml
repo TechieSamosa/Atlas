@@ -1,0 +1,6 @@
+tasks:
+  - id: hello
+    argv: ["python", "-c", "print('Hello from Atlas')"]
+  - id: goodbye
+    needs: [hello]
+    argv: ["python", "-c", "print('Goodbye')"]

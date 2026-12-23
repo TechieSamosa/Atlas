@@ -1,0 +1,2309 @@
+% ============================================================================
+%  THE ATLAS CODEX
+%  Engineering a Distributed Compute Engine from Scratch
+%  Book source. Compile with pdflatex (run twice for TOC).
+% ============================================================================
+\documentclass[11pt,oneside]{book}
+
+% ---------------------------------------------------------------------------
+% ENCODING AND FONTS
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{microtype}
+
+% ---------------------------------------------------------------------------
+% PAGE GEOMETRY
+% ---------------------------------------------------------------------------
+\usepackage[letterpaper,margin=1in,headheight=15pt,includehead,includefoot]{geometry}
+
+% ---------------------------------------------------------------------------
+% MATH
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+
+% ---------------------------------------------------------------------------
+% COLOR AND GRAPHICS
+% ---------------------------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+% ---------------------------------------------------------------------------
+% TIKZ / PGFPLOTS / FOREST  (heavy visual layer, no external images)
+% ---------------------------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.multipart,arrows.meta,positioning,fit,
+                backgrounds,calc,decorations.pathreplacing,decorations.pathmorphing,
+                patterns,chains,matrix,shadows,quotes}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{forest}
+
+% ---------------------------------------------------------------------------
+% CALLOUT BOXES (Note / Warning / Deep Dive / Hands-On Tutorial)
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% ---------------------------------------------------------------------------
+% CODE LISTINGS
+% ---------------------------------------------------------------------------
+\usepackage{listings}
+
+% ---------------------------------------------------------------------------
+% TABLES AND LISTS
+% ---------------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{enumitem}
+
+% ---------------------------------------------------------------------------
+% HEADERS / TITLES
+% ---------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+
+% ---------------------------------------------------------------------------
+% HYPERLINKS (load near the end)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ---------------------------------------------------------------------------
+% COLOR PALETTE
+% ---------------------------------------------------------------------------
+\definecolor{atlasnavy}{RGB}{15,32,64}
+\definecolor{atlasgold}{RGB}{176,132,21}
+\definecolor{noteblue}{RGB}{21,101,192}
+\definecolor{warnred}{RGB}{176,32,32}
+\definecolor{deeppurple}{RGB}{81,45,168}
+\definecolor{handsgreen}{RGB}{27,120,55}
+\definecolor{atlasgray}{RGB}{90,90,96}
+\definecolor{codebg}{RGB}{247,247,250}
+\definecolor{codeframe}{RGB}{205,205,212}
+\definecolor{atlaslight}{RGB}{240,242,247}
+
+% ---------------------------------------------------------------------------
+% PARAGRAPH STYLE (modern tech-book look: minimal indent, small skip)
+% ---------------------------------------------------------------------------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+% ---------------------------------------------------------------------------
+% CHAPTER / SECTION TITLE STYLE
+% ---------------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{atlasnavy}}
+  {\Large\color{atlasgold}\chaptertitlename\ \thechapter}
+  {12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{30pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{atlasnavy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{noteblue!70!black}}{\thesubsection}{0.6em}{}
+
+% ---------------------------------------------------------------------------
+% HEADERS / FOOTERS
+% ---------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\slshape\nouppercase{\leftmark}}
+\fancyhead[R]{\small\slshape The Atlas Codex}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ---------------------------------------------------------------------------
+% CUSTOM FIGURE / LISTING CAPTIONS (non-floating -- diagrams stay exactly
+% where they are written; avoids "too many unprocessed floats" entirely)
+% ---------------------------------------------------------------------------
+\newcounter{atlasfigure}[chapter]
+\renewcommand{\theatlasfigure}{\thechapter.\arabic{atlasfigure}}
+\newcommand{\FigCaption}[1]{%
+  \refstepcounter{atlasfigure}%
+  \par\vspace{2pt}
+  \begin{center}
+  \small\textbf{Figure \theatlasfigure.}~\textit{#1}
+  \end{center}
+  \vspace{4pt}
+}
+
+\newcounter{atlaslisting}[chapter]
+\renewcommand{\theatlaslisting}{\thechapter.\arabic{atlaslisting}}
+\newcommand{\ListingCaption}[1]{%
+  \refstepcounter{atlaslisting}%
+  \par\vspace{2pt}
+  \noindent\textbf{Listing \theatlaslisting.}~\textit{#1}\par
+}
+
+\newcounter{atlastable}[chapter]
+\renewcommand{\theatlastable}{\thechapter.\arabic{atlastable}}
+\newcommand{\TableCaption}[1]{%
+  \refstepcounter{atlastable}%
+  \par\vspace{2pt}
+  \noindent\textbf{Table \theatlastable.}~\textit{#1}\par\vspace{2pt}
+}
+
+% ---------------------------------------------------------------------------
+% CODE LISTING STYLE (C++ and Python)
+% ---------------------------------------------------------------------------
+\lstdefinestyle{cppstyle}{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{noteblue}\bfseries,
+  commentstyle=\color{atlasgray}\itshape,
+  stringstyle=\color{handsgreen!60!black},
+  numberstyle=\tiny\color{atlasgray},
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{codeframe},
+  framerule=0.6pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  tabsize=2,
+  showstringspaces=false,
+  backgroundcolor=\color{codebg},
+  xleftmargin=1.2em,
+  xrightmargin=0.4em,
+  aboveskip=6pt,
+  belowskip=8pt,
+  escapeinside={(*@}{@*)}
+}
+
+\lstdefinestyle{pystyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{deeppurple}\bfseries,
+  commentstyle=\color{atlasgray}\itshape,
+  stringstyle=\color{handsgreen!60!black},
+  numberstyle=\tiny\color{atlasgray},
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{codeframe},
+  framerule=0.6pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  tabsize=4,
+  showstringspaces=false,
+  backgroundcolor=\color{codebg},
+  xleftmargin=1.2em,
+  xrightmargin=0.4em,
+  aboveskip=6pt,
+  belowskip=8pt
+}
+
+\lstset{style=cppstyle}
+
+% ---------------------------------------------------------------------------
+% CALLOUT ENVIRONMENTS
+% ---------------------------------------------------------------------------
+\newtcolorbox{atlasnote}{
+  enhanced, breakable, before skip=10pt, after skip=10pt,
+  colback=noteblue!6!white, colframe=noteblue,
+  colbacktitle=noteblue, coltitle=white,
+  fonttitle=\sffamily\bfseries, title={NOTE},
+  boxrule=0.6pt, arc=1.5pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+  attach boxed title to top left={yshift=-2mm,xshift=3mm},
+  boxed title style={boxrule=0pt,arc=1pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+}
+
+\newtcolorbox{atlaswarning}{
+  enhanced, breakable, before skip=10pt, after skip=10pt,
+  colback=warnred!6!white, colframe=warnred,
+  colbacktitle=warnred, coltitle=white,
+  fonttitle=\sffamily\bfseries, title={WARNING},
+  boxrule=0.6pt, arc=1.5pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+  attach boxed title to top left={yshift=-2mm,xshift=3mm},
+  boxed title style={boxrule=0pt,arc=1pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+}
+
+\newtcolorbox{atlasdeepdive}{
+  enhanced, breakable, before skip=10pt, after skip=10pt,
+  colback=deeppurple!5!white, colframe=deeppurple,
+  colbacktitle=deeppurple, coltitle=white,
+  fonttitle=\sffamily\bfseries, title={DEEP DIVE},
+  boxrule=0.6pt, arc=1.5pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+  attach boxed title to top left={yshift=-2mm,xshift=3mm},
+  boxed title style={boxrule=0pt,arc=1pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+}
+
+\newtcolorbox{atlashandson}{
+  enhanced, breakable, before skip=10pt, after skip=10pt,
+  colback=handsgreen!5!white, colframe=handsgreen,
+  colbacktitle=handsgreen, coltitle=white,
+  fonttitle=\sffamily\bfseries, title={HANDS-ON TUTORIAL},
+  boxrule=0.7pt, arc=1.5pt, left=8pt, right=8pt, top=5pt, bottom=5pt,
+  attach boxed title to top left={yshift=-2mm,xshift=3mm},
+  boxed title style={boxrule=0pt,arc=1pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+}
+
+% Chapter-opening epigraph
+\newcommand{\ChapterEpigraph}[2]{%
+  \begin{flushright}
+  \parbox{0.72\linewidth}{\raggedleft\itshape #1\par\smallskip\normalfont\upshape --- #2}
+  \end{flushright}
+  \vspace{14pt}
+}
+
+% Short inline code helper (verbatim-safe; use ONLY in running prose/body text,
+% never inside \section{}, \caption, footnotes, or table cells)
+\newcommand{\ic}[1]{\lstinline[style=cppstyle]|#1|}
+
+% ---------------------------------------------------------------------------
+\begin{document}
+
+% ============================================================================
+% FRONT MATTER
+% ============================================================================
+\frontmatter
+\pagenumbering{roman}
+
+% ---------- TITLE PAGE ----------
+\begin{titlepage}
+\centering
+\vspace*{0.3cm}
+{\small\color{atlasgray}\MakeUppercase{\textbf{A Field Manual for Systems Engineers}}}\par
+\vspace{1.4cm}
+
+{\fontsize{46}{50}\selectfont\bfseries\color{atlasnavy} THE ATLAS CODEX\par}
+\vspace{0.5cm}
+{\Large\itshape\color{atlasgray} Engineering a Distributed Compute Engine from Scratch\par}
+
+\vspace{1.2cm}
+
+\begin{tikzpicture}[
+    node/.style={circle, draw=atlasnavy, fill=atlasgold!25, minimum size=7mm, line width=0.8pt},
+    edge/.style={draw=atlasnavy, line width=0.7pt}
+]
+  % A stylized distributed task graph / atlas motif
+  \node[node] (a) at (0,2.1) {};
+  \node[node] (b) at (-2.4,1.0) {};
+  \node[node] (c) at (2.4,1.0) {};
+  \node[node] (d) at (-3.2,-0.7) {};
+  \node[node] (e) at (-0.9,-0.9) {};
+  \node[node] (f) at (0.9,-0.9) {};
+  \node[node] (g) at (3.2,-0.7) {};
+  \node[node] (h) at (0,-2.3) {};
+
+  \draw[edge] (a) -- (b);
+  \draw[edge] (a) -- (c);
+  \draw[edge] (b) -- (d);
+  \draw[edge] (b) -- (e);
+  \draw[edge] (c) -- (f);
+  \draw[edge] (c) -- (g);
+  \draw[edge] (e) -- (h);
+  \draw[edge] (f) -- (h);
+  \draw[edge] (d) -- (h);
+  \draw[edge] (g) -- (h);
+
+  \begin{scope}[on background layer]
+    \foreach \x in {-4.2,-3.6,...,4.2}{
+      \draw[atlasgray!15,line width=0.3pt] (\x,-3.0) -- (\x,3.0);
+    }
+    \foreach \y in {-3.0,-2.4,...,3.0}{
+      \draw[atlasgray!15,line width=0.3pt] (-4.2,\y) -- (4.2,\y);
+    }
+  \end{scope}
+\end{tikzpicture}
+
+\vspace{1.0cm}
+{\large\color{atlasnavy}\textbf{Volume I --- Foundations}\par}
+\vspace{2.0cm}
+
+{\color{atlasgray}\textbf{The Atlas Engineering Project}\par}
+\vspace{0.3cm}
+{\color{atlasgray} First Edition \textbar\ 2026\par}
+
+\vfill
+\end{titlepage}
+
+% ---------- COPYRIGHT / COLOPHON ----------
+\thispagestyle{empty}
+\vspace*{1cm}
+\textit{The Atlas Codex: Engineering a Distributed Compute Engine from Scratch}
+
+\vspace{0.6cm}
+First Edition, 2026.
+
+\vspace{0.6cm}
+This text is an original instructional work written for systems-engineering
+education. Code listings are provided for pedagogical purposes; readers
+should apply their organization's own review, security, and testing
+standards before using derived code in production systems.
+
+\vspace{0.6cm}
+Typeset with \LaTeX{} using \texttt{tikz}, \texttt{pgfplots}, \texttt{forest},
+and \texttt{tcolorbox}.
+
+\clearpage
+
+% ---------- TABLE OF CONTENTS ----------
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% MAIN MATTER
+% ============================================================================
+\mainmatter
+
+\part{The Software Engineer}
+
+\chapter{Modern C++20: Memory Models and RAII}
+\label{ch:memory-raii}
+
+\ChapterEpigraph{Every byte Atlas allocates on a worker node is a promise:
+that it will be freed exactly once, at exactly the right time, no matter
+how the function that allocated it exits.}{Field Notes, Atlas Platform Team}
+
+This chapter is the foundation for everything that follows. Atlas is, at
+its core, a C++20 engine that moves enormous buffers of data between
+threads, processes, and machines, for hours or days at a stretch, without
+crashing and without leaking. That requirement is not negotiable, and it is
+not automatic: C++ gives you precise control over memory, but precise
+control is only an advantage if you understand exactly what the machine is
+doing underneath your code. This chapter builds that understanding from
+absolute scratch --- starting with what a byte of memory even \textit{is}
+to a running program --- and ends with you writing a small, real allocator
+that behaves exactly like the ones Atlas will use in production.
+
+By the end of this chapter you will be able to:
+\begin{itemize}[itemsep=1pt]
+  \item Draw and explain the layout of a process's address space, and say
+        precisely where a given variable lives and for how long.
+  \item Explain, mechanically, what happens on the stack during a function
+        call and what happens on the heap during \ic{new}/\ic{delete}.
+  \item State the RAII principle precisely and use it to write classes that
+        cannot leak resources, even when exceptions are thrown.
+  \item Apply the Rule of Five and the Rule of Zero correctly, and explain
+        why modern C++ style strongly prefers the latter.
+  \item Explain C++'s value-category taxonomy and use \ic{std::move} and
+        \ic{std::forward} correctly and confidently.
+  \item Choose correctly between a raw pointer, \ic{unique_ptr},
+        \ic{shared_ptr}, \ic{weak_ptr}, and \ic{span} for a given ownership
+        problem.
+  \item Build a working bump-allocator arena, the direct ancestor of the
+        allocator Atlas uses to hand out per-task scratch memory.
+\end{itemize}
+
+\section{Why Memory Discipline Is Atlas's Foundation}
+
+Atlas could have been written in a garbage-collected language. It wasn't,
+and the reason is worth stating plainly before we go any further, because
+it explains why this entire chapter exists.
+
+A garbage collector gives you a wonderful guarantee --- you will never
+manually free memory, and you will never double-free it --- but it buys
+that guarantee with something Atlas cannot afford: \textit{unpredictable
+pauses}. A collector decides, on its own schedule, when to walk the heap
+and reclaim unreachable objects. For a request-response web application,
+an occasional 20-millisecond pause is invisible. For a compute engine that
+is scheduling thousands of tasks per second across a cluster and trying to
+keep tail latency bounded, an unpredictable stop-the-world pause on a
+worker node is a correctness problem, not just a performance one: it can
+cause a task to miss a heartbeat deadline and be incorrectly presumed dead.
+
+C++ takes the opposite trade. There is no collector. Every object's
+destructor runs at a moment the \textit{language specification itself}
+guarantees --- when the object's scope ends, deterministically, whether
+that scope ends normally or is unwound by an exception. That determinism
+is what lets Atlas hand a worker thread a four-gigabyte buffer and know,
+with certainty, the exact statement at which that buffer's memory will be
+released. This chapter is about earning that certainty. It has a cost: the
+language will not stop you from freeing memory twice, from reading memory
+you already freed, or from forgetting to free it at all. Every idiom in
+this chapter --- RAII, the Rule of Five, smart pointers --- exists to let
+you keep C++'s deterministic destruction \textit{without} paying for it
+with those bugs.
+
+\begin{atlasnote}
+Atlas is not a pure C++ system. Part I closes with a chapter on Python,
+and Part VI builds a Python SDK on top of the C++ engine. The split is
+deliberate: the orchestration layer, where a occasional garbage-collection
+pause is harmless and developer velocity matters more than microseconds,
+is written in Python. The execution core, where a pause is a correctness
+bug, is written in C++. Knowing \textit{why} a system chooses a language
+for a layer is as important as knowing the language itself.
+\end{atlasnote}
+
+\section{The Anatomy of a Process: The Address Space}
+
+Before we can talk about the stack, the heap, or a single smart pointer,
+we need to answer a more basic question: when your compiled program is
+running, where does everything actually live? Every value you have ever
+written in C++ --- a local \ic{int}, a global variable, a heap-allocated
+buffer --- occupies a specific region of a specific structure the
+operating system builds for your process, called its \textbf{virtual
+address space}.
+
+Every process on a modern operating system is given the illusion of owning
+the entire memory address range of the machine, from address zero up to
+some very large number (on a 64-bit Linux system, the usable range for a
+user-space process is enormous, though only a small fraction is ever
+actually backed by physical RAM at once). The operating system's memory
+manager, working with the CPU's memory management unit, translates this
+private, per-process \textit{virtual} address space onto shared
+\textit{physical} RAM, page by page. We will go much deeper into that
+translation machinery in Chapter 8; for now, treat the address space as a
+single, enormous, linear array of bytes that belongs entirely to your
+process, laid out in the conventional regions shown in Figure~1.1.
+
+\begin{center}
+\begin{tikzpicture}[
+    seg/.style={draw=atlasnavy, minimum width=8.6cm, minimum height=1.05cm,
+                align=center, font=\small, line width=0.8pt},
+    lbl/.style={font=\scriptsize\itshape, color=atlasgray}
+]
+  \node[seg, fill=atlasgray!25] (kernel) at (0,5.6)
+        {Kernel space (reserved; not accessible from user code)};
+
+  \node[seg, fill=noteblue!22] (stack) at (0,4.3)
+        {\textbf{Stack} --- local variables, return addresses, saved registers};
+  \draw[->, thick, noteblue] ($(stack.east)+(0.9,0.35)$) --
+        ($(stack.east)+(0.9,-0.35)$) node[midway, right, lbl]{grows down};
+
+  \node[seg, fill=white, minimum height=1.7cm, draw=atlasgray, dashed] (gap) at (0,2.75)
+        {\small unmapped guard region};
+
+  \node[seg, fill=handsgreen!20] (heap) at (0,1.2)
+        {\textbf{Heap} --- \ic{new} / \ic{malloc} allocations};
+  \draw[->, thick, handsgreen] ($(heap.east)+(0.9,-0.35)$) --
+        ($(heap.east)+(0.9,0.35)$) node[midway, right, lbl]{grows up};
+
+  \node[seg, fill=deeppurple!16] (bss) at (0,0.05)
+        {BSS --- uninitialized globals and \ic{static} variables (zeroed)};
+
+  \node[seg, fill=deeppurple!28] (data) at (0,-1.05)
+        {Data segment --- initialized globals and \ic{static} variables};
+
+  \node[seg, fill=warnred!16] (text) at (0,-2.15)
+        {Text / code segment --- compiled instructions (read-only)};
+
+  \draw[decorate, decoration={brace, amplitude=6pt, mirror}, line width=0.6pt]
+        ($(stack.west)+(-0.15,0.55)$) -- ($(heap.west)+(-0.15,-0.55)$)
+        node[midway, left, font=\scriptsize, align=center, xshift=-8pt]
+        {addresses\\available\\for growth};
+\end{tikzpicture}
+\end{center}
+\FigCaption{The virtual address space of a running process. The stack and
+heap grow toward each other across an unmapped middle region; a stack
+overflow or heap exhaustion happens if either one tries to grow into that
+gap and runs out of room before reaching it.}
+
+Each region has a distinct purpose:
+
+\begin{description}[leftmargin=1.4em, style=nextline]
+\item[Text segment] holds the compiled machine instructions of your
+program. It is marked read-only and executable; the operating system
+enforces this at the hardware level, which is precisely what stops a
+buffer overflow from silently overwriting your program's own code.
+
+\item[Data segment] holds global and \ic{static} variables that you gave
+an explicit initial value, e.g.\ \ic{static int counter = 7;}. These bytes
+exist in the compiled binary itself and are copied into memory once, when
+the process starts.
+
+\item[BSS] (historically short for ``Block Started by Symbol'') holds
+global and \ic{static} variables you declared \textit{without} an
+initializer, e.g.\ \ic{static int counter;}. The C++ standard guarantees
+these start as zero, and the operating system can supply that zeroed
+memory lazily, without the binary needing to store any actual bytes for
+it --- which is why a huge zero-initialized global array does not bloat
+your executable's file size.
+
+\item[Heap] is the region \ic{new} and \ic{malloc} carve allocations out
+of. Unlike the stack, heap memory persists until you explicitly release
+it (or, for \ic{new}, until the object's owner's destructor runs). The
+heap's size is not fixed in advance; the C++ runtime asks the operating
+system to extend it (traditionally via the \ic{brk} system call, or via
+\ic{mmap} for large allocations) as your program asks for more memory
+than it currently has reserved.
+
+\item[Stack] holds each function call's local variables, its parameters,
+and the address execution should return to. It is organized as a true
+stack data structure: every function call pushes a new \textit{stack
+frame}, and every return pops one off. We dedicate the whole of
+Section~1.3 to exactly how this works.
+\end{description}
+
+\subsection{Storage Duration: When Does a Variable Actually Live and Die?}
+
+The address-space diagram above tells you \textit{where} a variable's
+bytes live. A separate, equally important question is \textit{how long}
+those bytes are guaranteed to remain valid --- what the C++ standard calls
+an object's \textbf{storage duration}. Getting this wrong is the single
+most common source of undefined behavior in C++ code written by engineers
+coming from garbage-collected languages, so we will be precise about it.
+C++ defines four storage durations.
+
+\begin{center}
+\begin{forest}
+  for tree={draw=atlasnavy, rounded corners, l sep=16pt, s sep=8pt,
+            font=\small, fill=atlaslight, line width=0.7pt, align=center}
+  [{Storage Duration}
+    [{Automatic\\{\scriptsize local variables}}]
+    [{Static\\{\scriptsize globals, \texttt{static}}}]
+    [{Thread\\{\scriptsize \texttt{thread\_local}}}]
+    [{Dynamic\\{\scriptsize \texttt{new}, \texttt{malloc}}}]
+  ]
+\end{forest}
+\end{center}
+\FigCaption{The four storage durations defined by the C++ standard. Every
+object you ever create falls into exactly one of these four categories.}
+
+\TableCaption{The four storage durations, what allocates them, and what
+destroys them.}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.1cm}p{3.1cm}p{3.9cm}p{4.0cm}@{}}
+\toprule
+\textbf{Duration} & \textbf{Created} & \textbf{Destroyed} & \textbf{Typical example} \\
+\midrule
+Automatic & On reaching the declaration, on the stack & On leaving the
+enclosing scope (block, function) & \texttt{int x = 5;} inside a function \\
+\addlinespace
+Static & Once, before \texttt{main} begins & Once, after \texttt{main}
+returns & \texttt{static int count;} at namespace scope \\
+\addlinespace
+Thread & Once per thread, before the thread's first use & When the owning
+thread exits & \texttt{thread\_local int id;} \\
+\addlinespace
+Dynamic & Explicitly, via \texttt{new} or \texttt{malloc} & Explicitly, via
+\texttt{delete} or \texttt{free} (or a smart pointer's destructor) &
+\texttt{new Buffer(1024)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{atlaswarning}
+Automatic storage is scope-bound, not function-bound. A variable declared
+inside an \ic{if} block or a \ic{for} loop body is destroyed at the closing
+brace of \textit{that block}, not at the end of the enclosing function.
+Returning a pointer or reference to such a variable, or storing one in a
+container that outlives the block, is undefined behavior --- the compiler
+will not warn you in every case, and the bug often will not manifest until
+the freed stack memory happens to be overwritten by something else,
+sometimes thousands of instructions later.
+\end{atlaswarning}
+
+\section{Stack Frames: A Function Call from Scratch}
+
+Let's make ``the stack'' concrete by tracing exactly what the machine does
+when one function calls another. Consider this small, deliberately simple
+program:
+
+\ListingCaption{Nested function calls, used to trace stack-frame creation
+and destruction.}
+\begin{lstlisting}[style=cppstyle]
+int helper(int x) {
+    int doubled = x * 2;      // local to helper()
+    return doubled;
+}
+
+int compute(int a, int b) {
+    int sum = a + b;          // local to compute()
+    int result = helper(sum); // call #2
+    return result;
+}
+
+int main() {
+    int value = compute(3, 4); // call #1
+    return value;
+}
+\end{lstlisting}
+
+When \ic{main} calls \ic{compute(3, 4)}, the CPU does not simply ``jump''
+to \ic{compute}'s code and hope for the best. It performs a small, precise
+protocol, governed on Linux/x86-64 by a convention called the System V
+AMD64 calling convention:
+
+\begin{enumerate}[itemsep=2pt]
+  \item The arguments (\ic{3} and \ic{4}) are placed where \ic{compute}
+        expects to find them --- for a function with few enough
+        arguments, this convention uses CPU registers rather than the
+        stack, but conceptually you can think of them as being handed to
+        the callee.
+  \item The \textbf{return address} --- the instruction in \ic{main} to
+        resume at once \ic{compute} finishes --- is pushed onto the stack.
+  \item Space is reserved on the stack for \ic{compute}'s own local
+        variables (\ic{sum}, \ic{result}) and for a saved copy of the
+        caller's frame pointer, so the stack can be unwound correctly
+        later.
+  \item Execution jumps into \ic{compute}'s code.
+\end{enumerate}
+
+This bundle --- return address, saved frame pointer, and space for locals
+--- is a single \textbf{stack frame}. When \ic{compute} itself calls
+\ic{helper(sum)}, exactly the same protocol repeats: a new frame is pushed
+\textit{on top of} \ic{compute}'s frame. Figure~1.3 shows the stack at the
+deepest point of this call chain, immediately after \ic{helper} begins
+executing.
+
+\begin{center}
+\newcommand{\fld}[1]{{\ttfamily\scriptsize #1}}%
+\begin{tikzpicture}[
+    frame/.style={draw=atlasnavy, minimum width=6.4cm, line width=0.8pt, align=left, inner sep=6pt}
+]
+  \node[frame, fill=warnred!10, minimum height=1.5cm] (helperf) at (0,3.6)
+        {\textbf{\normalfont\scriptsize helper's frame (top of stack)}\\[2pt]
+         \fld{return addr -> back into compute()}\\
+         \fld{saved frame pointer}\\
+         \fld{x = 7}\\
+         \fld{doubled = 14 \ (\itshape being computed)}};
+
+  \node[frame, fill=noteblue!10, minimum height=1.6cm] (computef) at (0,1.35)
+        {\textbf{\normalfont\scriptsize compute's frame}\\[2pt]
+         \fld{return addr -> back into main()}\\
+         \fld{saved frame pointer}\\
+         \fld{a = 3, b = 4}\\
+         \fld{sum = 7}\\
+         \fld{result = \ (\itshape not yet set)}};
+
+  \node[frame, fill=handsgreen!10, minimum height=1.3cm] (mainf) at (0,-0.9)
+        {\textbf{\normalfont\scriptsize main's frame (bottom of stack)}\\[2pt]
+         \fld{return addr -> into C runtime startup}\\
+         \fld{value = \ (\itshape not yet set)}};
+
+  \draw[->, thick] ($(mainf.north)+(-2.4,0)$) -- ($(helperf.south)+(-2.4,0)$)
+        node[midway, left, font=\scriptsize, rotate=90, yshift=6pt] {stack grows this way};
+\end{tikzpicture}
+\end{center}
+\FigCaption{The call stack at the instant \texttt{helper} begins running.
+Three frames are stacked: \texttt{main}'s at the bottom, \texttt{compute}'s
+above it, \texttt{helper}'s on top. Each frame remembers exactly where to
+resume execution when its function returns.}
+
+When \ic{helper} returns, its entire frame is popped: \ic{x} and
+\ic{doubled} simply cease to exist, and execution resumes in \ic{compute}
+at the saved return address, with the returned value now available to be
+assigned to \ic{result}. The same happens again when \ic{compute} returns
+to \ic{main}. Nothing was freed by a garbage collector and nothing was
+freed by a call to \ic{delete} --- the frame's memory was simply
+reclaimed by moving the stack pointer back down, an operation so cheap it
+is often just a single CPU instruction. This is why automatic-storage
+variables are, without exception, the fastest storage in C++: allocating
+one costs a pointer adjustment, not a heap-allocator call.
+
+\begin{atlasnote}
+Every thread gets its own stack, sized when the thread is created. On
+Linux, the default main-thread stack size is commonly 8\,MiB (check with
+\texttt{ulimit -s}), though this is configurable per-thread. Recursion
+that is too deep, or a single stack frame that is too large (a huge local
+array, for instance), exhausts this space and causes a \textbf{stack
+overflow} --- the process typically crashes immediately, since the
+overflow write lands in the unmapped guard region from Figure~1.1. This is
+one reason Atlas's worker threads are configured with an explicit,
+generous stack size rather than relying on a platform default: a
+deeply-recursive user task graph should fail gracefully, not crash the
+whole worker.
+\end{atlasnote}
+
+\section{The Heap: Dynamic Allocation Mechanics}
+
+Automatic storage is fast but inflexible: its size must be known at
+compile time (or, for a variable-length array of known-at-runtime size on
+the stack, still bounded by the thread's stack space), and it cannot
+outlive the scope that created it. Atlas routinely needs buffers whose
+size depends on runtime data (a task's input might be four kilobytes or
+four gigabytes) and whose lifetime must extend beyond a single function
+call. That is exactly what the heap is for.
+
+At the lowest level, C provides \ic{malloc} and \ic{free}: \ic{malloc}
+asks the allocator for a block of raw, untyped bytes and returns a
+\ic{void*} to it; \ic{free} returns that block to the allocator. Crucially,
+\ic{malloc}/\ic{free} know nothing about C++ objects --- they do not call
+constructors or destructors. C++'s \ic{new} and \ic{delete} operators are
+built on the same underlying idea but add exactly that missing piece:
+\ic{new T(args)} first calls \ic{operator new} to obtain raw memory (which,
+by default, calls \ic{malloc} internally), and then constructs a \ic{T} in
+that memory via a placement-new call you never see. \ic{delete p} runs the
+reverse: it calls \lstinline|p->~T()| to destroy the object, then calls
+\ic{operator delete} to release the raw memory. This is worth internalizing
+precisely, because it explains a huge amount of C++'s object-lifetime
+behavior: \textit{allocation and construction are two separate steps that
+\ic{new} happens to perform together, and destruction and deallocation are
+two separate steps that \ic{delete} happens to perform together.}
+
+The heap allocator itself has to track which regions of its memory are
+free and which are in use, typically by keeping a small header of metadata
+immediately before each block it hands out (recording at least the block's
+size, so \ic{free} knows how much memory to reclaim). As your program
+allocates and frees blocks of varying sizes over time, the free regions
+between still-live blocks become scattered and irregularly sized --- a
+phenomenon called \textbf{fragmentation}.
+
+\begin{center}
+\begin{tikzpicture}[
+    blk/.style={draw=atlasnavy, minimum height=1.0cm, line width=0.7pt, font=\scriptsize, align=center},
+    hdr/.style={font=\tiny, color=atlasgray}
+]
+  \node[blk, fill=warnred!22, minimum width=1.6cm] (a) at (0,0) {live\\A};
+  \node[blk, fill=white, minimum width=0.7cm, dashed] (g1) at (1.15,0) {free};
+  \node[blk, fill=handsgreen!22, minimum width=1.1cm] (b) at (2.0,0) {live\\B};
+  \node[blk, fill=white, minimum width=2.0cm, dashed] (g2) at (3.55,0) {free};
+  \node[blk, fill=noteblue!22, minimum width=0.9cm] (c) at (5.05,0) {live\\C};
+  \node[blk, fill=white, minimum width=1.2cm, dashed] (g3) at (6.1,0) {free};
+  \node[blk, fill=deeppurple!22, minimum width=1.3cm] (d) at (7.35,0) {live\\D};
+
+  \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.6pt]
+       (a.north west) -- (d.north east)
+       node[midway, above, font=\scriptsize, yshift=4pt]
+       {one contiguous heap arena, after many alloc/free cycles};
+\end{tikzpicture}
+\end{center}
+\FigCaption{External fragmentation: three free gaps totalling more than
+three centimeters of space exist, yet a hypothetical new allocation
+needing all of that space contiguously would still fail, because no
+single free gap is large enough by itself. This is exactly the problem
+custom allocators (Chapter 4, and Atlas's own allocator in Chapter 34) are
+designed to avoid for specific, predictable allocation patterns.}
+
+\subsection{What Goes Wrong: Leaks and Dangling Pointers}
+
+Manual memory management gives you two entirely new categories of bug that
+simply cannot occur in a garbage-collected language. Both are worth seeing
+in concrete code before we spend the rest of this chapter building the
+tools that prevent them.
+
+\ListingCaption{A heap allocation that leaks whenever the error path is
+taken.}
+\begin{lstlisting}[style=cppstyle]
+Buffer* loadTaskInput(const std::string& path) {
+    Buffer* buf = new Buffer(4096);
+
+    if (!fileExists(path)) {
+        return nullptr;   // (*@\textcolor{warnred}{\textbf{buf is never deleted -- leaked}}@*)
+    }
+
+    fillFromFile(buf, path);
+    return buf;
+}
+\end{lstlisting}
+
+\begin{atlaswarning}
+Every early return, every thrown exception, and every \ic{break}/\ic{continue}
+between an allocation and its matching \ic{delete} is a potential leak.
+This is not a theoretical concern: it is the single most common defect in
+hand-written resource-management code, precisely because the ``happy
+path'' (where the function runs to its final \ic{delete}) is usually the
+one a developer tests, while the early-exit paths are the ones that get
+added later, under time pressure, without the original allocation in mind.
+Section~1.5 shows how RAII eliminates this entire bug class structurally,
+rather than relying on the programmer to remember every exit path.
+\end{atlaswarning}
+
+\ListingCaption{A dangling pointer and a double free, both undefined
+behavior.}
+\begin{lstlisting}[style=cppstyle]
+Buffer* buf = new Buffer(1024);
+processOnce(buf);
+delete buf;              // buf's memory is returned to the allocator
+
+// ... much later, perhaps in a different function ...
+processOnce(buf);        // (*@\textcolor{warnred}{\textbf{use-after-free: buf is dangling}}@*)
+delete buf;               // (*@\textcolor{warnred}{\textbf{double free: corrupts allocator state}}@*)
+\end{lstlisting}
+
+\begin{atlaswarning}
+After \ic{delete buf}, the pointer variable \ic{buf} still holds the same
+numeric address it always did --- \ic{delete} does not (and, on a raw
+pointer, \textit{cannot}) set the variable to \ic{nullptr} for you. The
+memory it points to may already have been handed back out to a completely
+unrelated allocation by the time you dereference it again. Both
+use-after-free and double-free are undefined behavior: they might crash
+immediately, might silently corrupt unrelated data, or might appear to
+work fine for months until a change elsewhere in the program alters the
+allocator's internal state enough to expose the bug. This unpredictability
+is precisely what makes manual memory bugs so expensive to track down, and
+precisely why the rest of this chapter is devoted to idioms that make them
+structurally impossible.
+\end{atlaswarning}
+
+\section{RAII: Resource Acquisition Is Initialization}
+
+We have now seen both halves of the problem: the heap gives us flexible,
+long-lived storage, but managing it by hand is error-prone in exactly the
+ways Section~1.4 demonstrated. RAII is the single idiom that C++ uses to
+solve this, and nearly every other idiom in this chapter --- smart
+pointers, lock guards, the arena allocator we build at the end --- is
+simply RAII applied to a specific kind of resource.
+
+\textbf{Resource Acquisition Is Initialization} states a simple rule:
+\textit{a resource's lifetime should be bound to the lifetime of an
+object.} You acquire the resource in the object's constructor, and you
+release it in the object's destructor. Because C++ \textit{guarantees}
+that a local object's destructor runs when its scope ends --- and,
+critically, that this happens even if the scope ends via an exception
+propagating through it --- binding a resource to an object's lifetime
+means the resource cannot be forgotten, no matter how the function exits.
+
+This is worth contrasting directly with the leak from Listing~1.3. There,
+cleanup was a statement (\ic{delete buf;}) that a control-flow path could
+skip. Under RAII, cleanup is not a statement you have to remember to write
+at every exit point; it is a destructor call the compiler inserts for you,
+automatically, at every exit point, including ones you did not anticipate
+when you wrote the function.
+
+\ListingCaption{A minimal RAII wrapper around a POSIX file descriptor.}
+\begin{lstlisting}[style=cppstyle]
+#include <fcntl.h>
+#include <unistd.h>
+#include <stdexcept>
+
+class FileHandle {
+public:
+    explicit FileHandle(const char* path, int flags) {
+        fd_ = ::open(path, flags);
+        if (fd_ == -1) {
+            throw std::runtime_error("open() failed");
+        }
+    }
+
+    // Non-copyable: two FileHandle objects must never both believe
+    // they own the same underlying descriptor.
+    FileHandle(const FileHandle&)            = delete;
+    FileHandle& operator=(const FileHandle&) = delete;
+
+    ~FileHandle() {
+        if (fd_ != -1) {
+            ::close(fd_);   // runs no matter how the scope is exited
+        }
+    }
+
+    int fd() const noexcept { return fd_; }
+
+private:
+    int fd_;
+};
+\end{lstlisting}
+
+Let's take this apart piece by piece:
+
+\begin{itemize}[itemsep=3pt]
+  \item \ic{explicit FileHandle(const char* path, int flags)} is the
+        \textbf{acquisition} half of RAII: the constructor's entire job is
+        to obtain the resource (here, an open file descriptor from the
+        kernel) and leave the object in a valid state, or not construct
+        the object at all.
+  \item Notice what happens \textit{if} \ic{::open} fails: the constructor
+        throws. Because the object was never fully constructed, its
+        destructor will \textit{not} run --- there is nothing to release
+        yet. This is exactly correct: \ic{fd_} never held a valid
+        descriptor, so there is nothing to clean up.
+  \item \lstinline|FileHandle(const FileHandle&) = delete;| and the deleted copy
+        assignment prevent two \ic{FileHandle} objects from ever holding
+        the same \ic{fd_} value. Without this, copying a \ic{FileHandle}
+        would produce the exact shallow-copy double-close bug you saw as
+        a double-\textit{free} in Listing~1.5 --- same root cause,
+        different resource.
+  \item \lstinline|~FileHandle()| is the \textbf{release} half: it closes the
+        descriptor. This destructor runs when a \ic{FileHandle} variable's
+        scope ends for \textit{any} reason --- falling off the end of the
+        block, an early \ic{return}, a \ic{break}, or a C++ exception
+        unwinding through the stack frame that owns it.
+  \item The \ic{if (fd_ != -1)} guard matters once we introduce move
+        semantics in Section~1.7: a moved-from \ic{FileHandle} will have
+        its \ic{fd_} set to \ic{-1} precisely so that its destructor
+        becomes a safe no-op.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[
+    ev/.style={draw=atlasnavy, fill=atlaslight, minimum height=0.85cm, minimum width=2.1cm, font=\scriptsize, align=center, line width=0.7pt},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, atlasnavy}
+]
+  \node[ev] (n1) at (0,0)   {FileHandle\\constructed};
+  \node[ev] (n2) at (3.0,0) {used inside\\the block};
+  \node[ev, fill=handsgreen!18] (n3a) at (6.4,0.9) {block ends\\normally};
+  \node[ev, fill=warnred!18]    (n3b) at (6.4,-0.9) {exception\\thrown};
+  \node[ev, fill=noteblue!18] (n4) at (9.8,0) {\textasciitilde{}FileHandle()\\\ic{close(fd_)} runs};
+
+  \draw[arrow] (n1) -- (n2);
+  \draw[arrow] (n2) -- (n3a);
+  \draw[arrow] (n2) -- (n3b);
+  \draw[arrow] (n3a) -- (n4);
+  \draw[arrow] (n3b) -- (n4);
+\end{tikzpicture}
+\end{center}
+\FigCaption{Both exit paths --- normal and exceptional --- converge on the
+same destructor call. RAII does not care \textit{why} the scope ended; it
+only cares that it did.}
+
+\begin{atlasdeepdive}
+\textbf{Exception safety guarantees.} RAII is the mechanism; exception
+safety is the property it buys you. C++ code is conventionally described
+as offering one of three guarantees, from weakest to strongest:
+
+\begin{description}[leftmargin=1.6em, style=nextline]
+\item[Basic guarantee] If an exception is thrown, no resources are leaked
+and the program remains in a \textit{valid} (but not necessarily
+predictable) state. Invariants hold, but you may not know exactly what
+value an object holds afterward.
+\item[Strong guarantee] If an exception is thrown, the operation has no
+effect at all --- it is transactional. Either it fully succeeds, or the
+program looks exactly as if it had never been attempted.
+\item[No-throw guarantee] The operation is guaranteed never to throw.
+Destructors, move constructors, and \ic{swap} functions should virtually
+always provide this guarantee.
+\end{description}
+
+RAII alone gives you the basic guarantee almost for free: as long as every
+resource is owned by an RAII type, an exception unwinding the stack will
+still run every live object's destructor, so nothing leaks. The strong
+guarantee usually needs one more idiom on top of RAII, and you will see it
+by name in Section~1.6: \textit{copy-and-swap}.
+
+The no-throw guarantee deserves a warning of its own: \textbf{a destructor
+that throws while another exception is already propagating causes
+\ic{std::terminate} to be called immediately}, ending the program. This is
+precisely why C++11 made destructors \ic{noexcept} by default, and why the
+disciplined rule in production C++ is simple --- destructors do not throw,
+ever, full stop.
+\end{atlasdeepdive}
+
+\section{The Rule of Three, Five, and Zero}
+
+\ic{FileHandle} deleted its copy operations outright because copying a
+file descriptor does not make sense. But many of Atlas's own types
+\textit{should} be copyable --- and C++ has a subtle trap waiting for
+exactly that case.
+
+\subsection{What the Compiler Writes for You}
+
+If you do not declare them yourself, the compiler will generate a default
+constructor, a copy constructor, a copy assignment operator, and a
+destructor for your class. Since C++11, it will also try to generate a
+move constructor and a move assignment operator. The generated versions
+all do the obvious, naive thing: copy (or move, or destroy) the class
+\textit{member-by-member}. For a class whose members are all value types
+(\ic{int}, \ic{double}, another well-behaved class), this is exactly
+right. For a class holding a raw owning pointer, it is a disaster.
+
+\ListingCaption{A class that owns heap memory but relies entirely on
+compiler-generated copy semantics.}
+\begin{lstlisting}[style=cppstyle]
+class BuggyBuffer {
+public:
+    explicit BuggyBuffer(std::size_t size)
+        : size_(size), data_(new std::byte[size]) {}
+
+    ~BuggyBuffer() { delete[] data_; }
+
+    // No copy constructor or copy assignment declared here --
+    // the compiler generates member-by-member ("shallow") versions.
+
+private:
+    std::size_t size_;
+    std::byte*  data_;
+};
+
+void demonstrateBug() {
+    BuggyBuffer a(64);
+    {
+        BuggyBuffer b = a;   // shallow copy: b.data_ == a.data_
+    }                        // b's destructor runs: delete[] b.data_
+
+    // a.data_ is now a dangling pointer into freed memory.
+    useSomehow(a);           // undefined behavior: use-after-free
+}                            // a's destructor runs: delete[] a.data_  -- DOUBLE FREE
+\end{lstlisting}
+
+\begin{atlaswarning}
+Walk through this carefully, because the bug is completely invisible at
+the call site: \ic{BuggyBuffer b = a;} looks like an ordinary, safe copy.
+The compiler-generated copy constructor copies \ic{size_} by value (fine)
+and \ic{data_} by value too --- but \ic{data_} is a \textit{pointer}, so
+``copying it by value'' means \ic{b.data_} ends up holding the exact same
+address as \ic{a.data_}. Both objects now believe they exclusively own the
+same heap block. When \ic{b} goes out of scope first, its destructor frees
+that block. When \ic{a} goes out of scope afterward, its destructor tries
+to free the \textit{same address again} --- a double free, and in between,
+using \ic{a} at all is a use-after-free. Neither the compiler nor, in
+general, the operating system will catch this for you; it is exactly the
+class of bug that makes manual resource management dangerous.
+\end{atlaswarning}
+
+\begin{atlasnote}
+Since C++11, if a class declares its own destructor, implicit generation
+of its copy constructor and copy assignment operator is formally
+\textit{deprecated} (not removed) by the standard, and most compilers will
+warn with something like \ic{-Wdeprecated-copy}. \ic{BuggyBuffer} above
+would trigger exactly this warning in practice --- which is the compiler
+trying to tell you precisely what Listing~1.7 demonstrates.
+\end{atlasnote}
+
+This historical pattern gave rise to the \textbf{Rule of Three}: if your
+class needs to define any one of a destructor, a copy constructor, or a
+copy assignment operator, it almost certainly needs to define all three,
+because needing one is a strong signal that the class manages a resource
+the compiler's naive member-by-member copy cannot handle correctly. C++11
+added move construction and move assignment to the set of special member
+functions, extending this to the \textbf{Rule of Five}.
+
+\ListingCaption{\texttt{Buffer}: a Rule-of-Five class that owns heap
+memory correctly, using the copy-and-swap idiom.}
+\begin{lstlisting}[style=cppstyle]
+#include <cstddef>
+#include <algorithm>
+#include <utility>
+
+class Buffer {
+public:
+    explicit Buffer(std::size_t size)
+        : size_(size), data_(new std::byte[size]) {}
+
+    // 1. Copy constructor: allocate a new block, deep-copy the bytes.
+    Buffer(const Buffer& other)
+        : size_(other.size_), data_(new std::byte[other.size_])
+    {
+        std::copy(other.data_, other.data_ + size_, data_);
+    }
+
+    // 2. Move constructor: steal the other object's pointer, then
+    //    null it out so the moved-from object's destructor is a no-op.
+    Buffer(Buffer&& other) noexcept
+        : size_(other.size_), data_(other.data_)
+    {
+        other.size_ = 0;
+        other.data_ = nullptr;
+    }
+
+    // 3 & 4. A single assignment operator handles BOTH copy-assignment
+    //    and move-assignment, via copy-and-swap. Note the by-value
+    //    parameter: the right constructor (copy or move) already ran
+    //    to produce it before we ever get here.
+    Buffer& operator=(Buffer other) noexcept {
+        swap(*this, other);
+        return *this;
+    }   // 'other' (holding what used to be *this) is destroyed here
+
+    // 5. Destructor.
+    ~Buffer() { delete[] data_; }
+
+    friend void swap(Buffer& a, Buffer& b) noexcept {
+        using std::swap;
+        swap(a.size_, b.size_);
+        swap(a.data_, b.data_);
+    }
+
+    std::size_t size() const noexcept { return size_; }
+    std::byte*  data()       noexcept { return data_; }
+
+private:
+    std::size_t size_;
+    std::byte*  data_;
+};
+\end{lstlisting}
+
+This class rewards a slow read. Take the assignment operator first, since
+it is the piece people find least intuitive:
+
+\begin{itemize}[itemsep=3pt]
+  \item \lstinline|Buffer& operator=(Buffer other)| takes its parameter \textbf{by
+        value}, not by reference. That means, at the call site
+        \ic{a = b;}, the compiler must first construct \ic{other} as a
+        copy of \ic{b} --- invoking the copy constructor above. At the call
+        site \ic{a = std::move(b);} or \ic{a = makeBuffer();}, the compiler
+        instead invokes the \textit{move} constructor to build \ic{other},
+        since the source is an rvalue. One function body correctly
+        handles both cases, because the expensive, resource-specific work
+        was already delegated to whichever constructor was appropriate.
+  \item \ic{swap(*this, other);} exchanges \ic{size_} and \ic{data_}
+        between the two objects. After this line, \ic{*this} holds the
+        \textit{new} data (whatever \ic{other} was just constructed with),
+        and the local \ic{other} holds \textit{this object's old data}.
+  \item When \ic{operator=} returns, \ic{other} --- a local variable --- goes
+        out of scope, and \textbf{its} destructor runs, freeing what used
+        to be \ic{*this}'s old buffer. We never wrote a \ic{delete[]}
+        inside \ic{operator=} at all; RAII on the local \ic{other} did it
+        for us.
+  \item This is also self-assignment safe, including \ic{a = a;}: a full
+        copy of \ic{a} is made into \ic{other} first (a wasted allocation
+        in this one specific case, but not a bug), the swap exchanges
+        equal values, and the old buffer is freed exactly once when
+        \ic{other} is destroyed. No special-case check for \ic{this ==
+        \&other} is required anywhere.
+\end{itemize}
+
+Now the move constructor: \lstinline|Buffer(Buffer&& other) noexcept| takes the
+\textit{source object's} pointer directly (\ic{data_(other.data_)}) rather
+than allocating and copying, then sets \ic{other.data_ = nullptr}. This is
+the ``steal, then neutralize'' pattern that defines every move operation
+in this book: the new object takes ownership of the resource for free, and
+the old object is left in a state where its destructor is safe to run
+(here, \ic{delete[] nullptr}, which the C++ standard guarantees is always
+a harmless no-op).
+
+\subsection{The Rule of Zero}
+
+The Rule of Five is correct, but notice how much careful, bug-prone code
+it required --- and \ic{Buffer} manages just \textit{one} resource. Modern
+C++ style strongly prefers the \textbf{Rule of Zero}: design your class so
+that it needs \textit{none} of the five special member functions written
+by hand, by making every member itself an RAII type that already manages
+its own resource correctly.
+
+\ListingCaption{The same buffer, refactored to the Rule of Zero.}
+\begin{lstlisting}[style=cppstyle]
+#include <vector>
+#include <cstddef>
+
+class Buffer {
+public:
+    explicit Buffer(std::size_t size) : data_(size) {}
+
+    std::size_t size() const noexcept { return data_.size(); }
+    std::byte*  data()       noexcept { return data_.data(); }
+
+    // No destructor, copy constructor, copy assignment, move
+    // constructor, or move assignment declared anywhere. The
+    // compiler-generated versions are already correct, because
+    // std::vector<std::byte> already correctly implements all five.
+private:
+    std::vector<std::byte> data_;
+};
+\end{lstlisting}
+
+Every one of the compiler-generated special members now simply calls the
+corresponding operation on \ic{data_}, and \ic{std::vector} already gets
+that operation exactly right (it is, after all, a Rule-of-Five class
+itself, written once by the standard library implementers). The lesson
+generalizes: \textbf{Rule of Five is for the small number of low-level
+types that wrap a raw resource directly} (a file descriptor, a raw
+allocation, a mutex handle); \textbf{Rule of Zero is for almost everything
+built on top of them}. Atlas's own \ic{Buffer} type, and most of the
+higher-level classes you will write throughout this book, belong in the
+second category.
+
+\begin{atlasnote}
+Prefer the Rule of Zero by default. Reach for the Rule of Five only when
+you are the one implementing a low-level resource-owning primitive
+--- which is exactly the situation Section~1.11's \ic{AtlasArena} will put
+you in.
+\end{atlasnote}
+
+\section{Value Categories and Move Semantics}
+
+The move constructor in Listing~1.9 raises a question we have been
+sidestepping: how does the compiler \textit{know} to call the move
+constructor in one case and the copy constructor in another? The answer
+lies in a piece of C++ machinery called \textbf{value categories}, and
+understanding it precisely is what separates ``I sprinkle \ic{std::move}
+where the tutorial told me to'' from actually knowing what your code does.
+
+\subsection{lvalues, rvalues, and Why the Distinction Exists}
+
+Historically, C++ (inheriting from C) distinguished two kinds of
+expression: an \textbf{lvalue} names a location that persists beyond the
+expression evaluating it (traditionally, something that could legally
+appear on the \textit{left} of an assignment), and an \textbf{rvalue} is a
+temporary value with no persistent location (traditionally, only legal on
+the \textit{right} of an assignment). A named variable, \ic{x}, is an
+lvalue. The result of \ic{a + b} is an rvalue --- it exists only long
+enough to be used, and then it is gone.
+
+C++11 needed a finer-grained taxonomy to support move semantics, and
+introduced three additional terms. The full picture is shown in
+Figure~1.6.
+
+\begin{center}
+\begin{tikzpicture}
+  \fill[noteblue, fill opacity=0.28] (-1.15,0) circle (2.15);
+  \fill[handsgreen, fill opacity=0.28] (1.15,0) circle (2.15);
+  \draw[noteblue!70!black, line width=0.9pt] (-1.15,0) circle (2.15);
+  \draw[handsgreen!70!black, line width=0.9pt] (1.15,0) circle (2.15);
+
+  \node[font=\bfseries, color=noteblue!70!black] at (-2.35,1.55) {glvalue};
+  \node[font=\bfseries, color=handsgreen!70!black] at (2.35,1.55) {rvalue};
+
+  \node[align=center, font=\small] at (-1.85,-0.15) {\textbf{lvalue}\\[2pt]
+        {\scriptsize named variables,}\\{\scriptsize \texttt{*p}, \texttt{a[i]}}};
+  \node[align=center, font=\small] at (0,0) {\textbf{xvalue}\\[2pt]
+        {\scriptsize \texttt{std::move(x)},}\\{\scriptsize a member of an rvalue}};
+  \node[align=center, font=\small] at (1.85,-0.15) {\textbf{prvalue}\\[2pt]
+        {\scriptsize \texttt{a + b}, \texttt{42},}\\{\scriptsize a temporary}};
+\end{tikzpicture}
+\end{center}
+\FigCaption{The C++ value-category taxonomy. Every expression is either a
+\emph{glvalue} (it identifies a specific object or function) or an
+\emph{rvalue} (it does not persist). \emph{xvalue} sits in the overlap: it
+identifies an object, but one whose resources are eligible to be
+cannibalized. This is precisely the category \ic{std::move} creates.}
+
+\begin{description}[leftmargin=1.5em, style=nextline]
+\item[lvalue] identifies an object with a persistent identity: a named
+variable, a dereferenced pointer, an array subscript.
+\item[prvalue] (``pure rvalue'') is a genuine temporary with no identity
+of its own: a literal like \ic{42}, or the unnamed result of \ic{a + b}.
+\item[xvalue] (``eXpiring value'') identifies an object --- it has an
+identity, just like an lvalue --- but that object's resources are
+explicitly eligible to be moved from. This is the category that
+\ic{std::move(x)} produces: it does not move anything by itself; it is
+purely a \textit{cast} that relabels \ic{x} from an lvalue to an xvalue,
+telling the compiler ``it is safe to steal from this.''
+\item[glvalue] (``generalized lvalue'') is the umbrella term for anything
+with an identity: lvalues and xvalues both.
+\end{description}
+
+\begin{atlasnote}
+\ic{std::move} is, in its entirety, a cast. Its actual implementation is
+close to \ic{static_cast<T\&\&>(x)}. It performs no motion of any bytes
+whatsoever. All of the actual ``moving'' --- the stealing of a pointer,
+the zeroing of a source --- happens inside whatever move constructor or
+move assignment operator subsequently binds to that xvalue, exactly as you
+wrote it by hand in Listing~1.9's \ic{Buffer(Buffer\&\& other)}. Calling
+\ic{std::move} on an object and then never actually passing it to a move
+operation leaves the object completely untouched.
+\end{atlasnote}
+
+\subsection{Forwarding References and Perfect Forwarding}
+
+A second, unrelated-looking use of \ic{\&\&} causes endless confusion, so
+we address it directly. Compare these two declarations:
+
+\ListingCaption{An rvalue reference parameter versus a forwarding
+reference parameter -- syntactically identical, semantically very
+different.}
+\begin{lstlisting}[style=cppstyle]
+void take(Buffer&& b);      // (1) rvalue reference: b must be a Buffer&&
+
+template <typename T>
+void relay(T&& value);      // (2) FORWARDING reference: T is deduced
+\end{lstlisting}
+
+In (1), the type \ic{Buffer} is fixed, so \ic{Buffer&&} unambiguously means
+``an rvalue reference to a \ic{Buffer}.'' In (2), \ic{T} is a template
+parameter being \textit{deduced} from whatever argument is passed --- and
+in that specific situation (a deduced type immediately followed by
+\ic{\&\&}), the language gives \ic{T&&} an entirely different meaning:
+a \textbf{forwarding reference}, which can bind to \textit{either} an
+lvalue or an rvalue, deducing \ic{T} differently in each case. The
+mechanism behind this is a set of rules called \textbf{reference
+collapsing}.
+
+\TableCaption{Reference collapsing rules. When template substitution
+would otherwise produce a ``reference to a reference'' (which is
+otherwise illegal in C++), these rules collapse the pair into a single
+reference instead.}
+\begin{center}
+\begin{tabular}{@{}cc@{}}
+\toprule
+\textbf{Written combination} & \textbf{Collapses to} \\
+\midrule
+\texttt{T\& \ \&}   & \texttt{T\&} \\
+\texttt{T\& \ \&\&}  & \texttt{T\&} \\
+\texttt{T\&\& \ \&}  & \texttt{T\&} \\
+\texttt{T\&\& \ \&\&} & \texttt{T\&\&} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pattern is easy to remember: the result is an rvalue reference
+(\texttt{T\&\&}) only when \textit{both} sides were rvalue references;
+any lvalue reference on either side collapses the whole thing to an
+lvalue reference. This is exactly why \ic{template <typename T> void
+relay(T\&\& value)} behaves as a forwarding reference: when called with an
+lvalue, \ic{T} deduces to \ic{Buffer\&}, and \ic{Buffer\& \&\&} collapses
+to \ic{Buffer\&}; when called with an rvalue, \ic{T} deduces to plain
+\ic{Buffer}, and \ic{Buffer\&\&} stays \ic{Buffer\&\&}.
+
+\begin{atlasdeepdive}
+\textbf{Perfect forwarding.} A forwarding reference alone only gets you
+half of what you usually want: inside \ic{relay}, the parameter
+\ic{value} is itself a named variable, which makes it an \textit{lvalue}
+--- even if the caller passed an rvalue in! If \ic{relay} passes
+\ic{value} along to another function using it as-is, it will always look
+like an lvalue to that next function, silently defeating any move
+semantics the caller intended.
+
+\ic{std::forward<T>(value)} solves this: it conditionally casts
+\ic{value} back to an rvalue \textit{only if} \ic{T} was deduced as a
+non-reference type (meaning the original argument was an rvalue),
+otherwise leaving it as an lvalue. This is why the idiom is always written
+as \ic{std::forward<T>(value)}, with the deduced \ic{T} explicitly
+supplied --- the function needs to know what the original call site's
+value category was, and \ic{T} is exactly where that information was
+captured.
+\end{atlasdeepdive}
+
+\ListingCaption{A variadic factory function using perfect forwarding to
+construct a \texttt{Buffer}-like object in place.}
+\begin{lstlisting}[style=cppstyle]
+template <typename T, typename... Args>
+std::unique_ptr<T> makeAtlasObject(Args&&... args) {
+    return std::unique_ptr<T>(new T(std::forward<Args>(args)...));
+}
+\end{lstlisting}
+
+Every argument passed to \ic{makeAtlasObject} is forwarded to \ic{T}'s
+constructor with its original value category intact: an lvalue argument
+arrives at \ic{T}'s constructor as an lvalue, and an rvalue argument
+arrives as an rvalue, exactly as if the caller had invoked \ic{new
+T(...)} directly. Without \ic{std::forward}, every argument would arrive
+as an lvalue, and \ic{T}'s constructor would be forced to copy instead of
+move, silently, on every single call.
+
+\subsection{Why \texttt{noexcept} on Your Move Constructor Matters}
+
+There is a subtle, high-stakes consequence of move semantics that shows up
+the moment you put a movable type into a \ic{std::vector}. When a
+\ic{vector} runs out of reserved capacity, it does not resize in place
+(the memory after it may already belong to something else); it allocates
+an entirely new, larger block and transfers every existing element into
+it. To keep the \textit{strong exception guarantee} while doing this, the
+standard requires: \textbf{if an element's move constructor might throw,
+\ic{vector} falls back to copying elements during reallocation instead of
+moving them} (via a helper the standard calls \ic{std::move_if_noexcept}).
+If your move constructor is not marked \ic{noexcept}, the vector cannot
+safely assume that ``stealing and neutralizing'' won't throw partway
+through, and it protects itself by copying --- which is exactly the
+expensive operation you wrote a move constructor to avoid in the first
+place. This is why every move constructor and move assignment operator in
+this book, and every one you write in Atlas's own code, is marked
+\ic{noexcept} unless there is a specific, documented reason it cannot be.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=12.5cm, height=6.3cm,
+    xlabel={Number of Insertions},
+    ylabel={Elements},
+    xmin=0, xmax=20, ymin=0, ymax=34,
+    grid=major, grid style={line width=0.2pt, draw=atlasgray!30},
+    legend pos=north west, legend style={font=\scriptsize},
+    axis lines=left,
+]
+\addplot[const plot, thick, noteblue] coordinates
+  {(0,1)(1,2)(2,4)(4,8)(8,16)(16,32)(20,32)};
+\addlegendentry{Allocated capacity (doubling growth)}
+\addplot[thick, warnred, dashed] coordinates {(0,0)(20,20)};
+\addlegendentry{Elements actually stored}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FigCaption{Capacity versus elements stored under a doubling growth
+strategy. Every jump in the blue step function is a full reallocation --
+every existing element is moved (or, if the move constructor is not
+\texttt{noexcept}, copied) into a new block. The gap between the two
+curves is memory reserved but currently unused, traded deliberately for
+making insertion \emph{amortized} O(1).}
+
+\section{Smart Pointers: Automating RAII for Dynamic Objects}
+
+Every idiom so far in this chapter has been building toward this section.
+A smart pointer is nothing magical: it is simply an RAII wrapper around a
+raw pointer, applying exactly the pattern from Section~1.5 to the single
+most common resource in C++ programs --- heap-allocated memory. The
+standard library gives you three, each encoding a different ownership
+model.
+
+\subsection{\texttt{unique\_ptr}: Exclusive Ownership}
+
+\ic{std::unique_ptr<T>} owns a \ic{T} exclusively: exactly one
+\ic{unique_ptr} points to a given object at any time, and when that
+\ic{unique_ptr} is destroyed, the object is destroyed with it. It is
+non-copyable (copying would violate exclusivity) but movable
+(transferring ownership is exactly what a move is for), which should feel
+completely familiar --- it is exactly the ownership model we built by
+hand for \ic{FileHandle} in Listing~1.6, generalized to any type.
+
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={draw=atlasnavy, minimum height=0.9cm, font=\scriptsize, line width=0.7pt},
+    lbl/.style={font=\scriptsize\itshape, color=atlasgray}
+]
+  \node[box, fill=noteblue!15, minimum width=2.6cm] (up) at (0,0) {unique\_ptr<T>};
+  \node[lbl] at (0,-0.65) {sizeof == sizeof(T*) };
+  \node[box, fill=handsgreen!15, minimum width=2.2cm] (obj) at (4.2,0) {the T object};
+  \draw[-{Stealth[length=2.2mm]}, thick] (up.east) -- (obj.west);
+\end{tikzpicture}
+\end{center}
+\FigCaption{With the default deleter, a \texttt{unique\_ptr<T>} is exactly
+one pointer's worth of memory -- zero overhead versus a raw \texttt{T*}.
+This is the empty base optimization at work: a stateless deleter object
+contributes zero bytes to the wrapper's size.}
+
+Because a raw \ic{new}-allocated resource does not always come from
+\ic{new} at all --- consider a C API that hands you a resource you must
+release with its own specific function --- \ic{unique_ptr} accepts a
+custom \textbf{deleter}, letting it manage any resource with an
+acquire/release pair, not just heap memory.
+
+\ListingCaption{\texttt{unique\_ptr} with a custom deleter, wrapping a
+POSIX file descriptor exactly like \texttt{FileHandle} did by hand.}
+\begin{lstlisting}[style=cppstyle]
+#include <memory>
+#include <unistd.h>
+
+struct FdCloser {
+    void operator()(int* fd) const noexcept {
+        if (fd && *fd != -1) { ::close(*fd); }
+        delete fd;
+    }
+};
+
+using UniqueFd = std::unique_ptr<int, FdCloser>;
+
+UniqueFd openTaskLog(const char* path) {
+    int rawFd = ::open(path, O_WRONLY | O_CREAT, 0644);
+    return UniqueFd(new int(rawFd), FdCloser{});
+}
+\end{lstlisting}
+
+\ic{FdCloser} is a small callable (a \textbf{functor}) whose
+\ic{operator()} performs the release step; \ic{UniqueFd} bundles it with
+the pointer type as \ic{unique_ptr}'s second template argument. Compare
+this to Listing~1.6's \ic{FileHandle}: the two approaches manage the
+identical resource with the identical safety guarantees, but here we did
+not have to write a destructor, a deleted copy constructor, or a deleted
+copy assignment operator by hand --- \ic{unique_ptr} already implements
+all of the Rule of Five correctly, once, in the standard library, and we
+simply reused it. This is the Rule of Zero payoff from Section~1.6 applied
+to a real resource.
+
+\subsection{\texttt{shared\_ptr} and \texttt{weak\_ptr}: Shared Ownership}
+
+Sometimes exclusive ownership is the wrong model: several parts of Atlas's
+task-graph executor may all need to keep a task's result buffer alive for
+as long as \textit{any of them} still need it, with no single part able to
+say in advance when it will be safe to free. \ic{std::shared_ptr<T>} solves
+this with reference counting: each \ic{shared_ptr} copy increments a
+shared count; each destruction decrements it; the managed object is
+destroyed exactly when the count reaches zero.
+
+The count itself cannot live inside the \ic{T} object (a plain \ic{int}
+has nowhere to keep one), so \ic{shared_ptr} allocates a small side
+structure, the \textbf{control block}, to hold it.
+
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={draw=atlasnavy, minimum height=0.85cm, font=\scriptsize, line width=0.7pt, align=center},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+]
+  \node[box, fill=noteblue!15, minimum width=2.3cm] (sp1) at (0,2.1) {shared\_ptr\\copy \#1};
+  \node[box, fill=noteblue!15, minimum width=2.3cm] (sp2) at (0,0.7) {shared\_ptr\\copy \#2};
+  \node[box, fill=deeppurple!12, minimum width=2.3cm] (wp) at (0,-1.3) {weak\_ptr\\(observer)};
+
+  \node[box, fill=handsgreen!15, minimum width=3.3cm, minimum height=1.9cm, align=left] (cb) at (4.6,1.0)
+     {\textbf{\normalfont\scriptsize Control Block}\\
+      strong count: 2\\ weak count: 1\\ deleter\\ allocator};
+  \node[box, fill=warnred!12, minimum width=2.4cm] (obj) at (8.6,1.0) {the T object};
+
+  \draw[arr] (sp1.east) -- (cb.west |- sp1.east);
+  \draw[arr] (sp2.east) -- (cb.west |- sp2.east);
+  \draw[arr, dashed] (wp.east) -- (cb.west |- wp.east);
+  \draw[arr] (cb.east) -- (obj.west);
+\end{tikzpicture}
+\end{center}
+\FigCaption{Two \texttt{shared\_ptr} copies both increment the strong
+count and both point to the same control block, which in turn points to
+the managed object. A \texttt{weak\_ptr} points at the control block too,
+but does \emph{not} increment the strong count -- it can check whether the
+object is still alive without keeping it alive itself.}
+
+The \textit{strong count} determines the object's lifetime: it reaches
+zero, and only then, exactly when the last owning \ic{shared_ptr} is
+destroyed, exactly as RAII promises. The \textit{weak count} tracks
+outstanding \ic{weak_ptr} observers and controls only when the control
+block itself (not the object) can finally be freed. A \ic{weak_ptr} must
+be converted back to a \ic{shared_ptr} via \ic{.lock()} before you can use
+the object through it, which safely returns an empty \ic{shared_ptr} if
+the object has already been destroyed --- this is precisely how a
+\ic{weak_ptr} avoids ever dangling.
+
+\begin{atlasdeepdive}
+\textbf{\texttt{make\_shared} versus \texttt{shared\_ptr(new T(...))}.}
+There are two ways to create a \ic{shared_ptr}, and they are not
+equivalent:
+\begin{lstlisting}[style=cppstyle]
+auto a = std::shared_ptr<Buffer>(new Buffer(1024)); // two allocations
+auto b = std::make_shared<Buffer>(1024);            // one allocation
+\end{lstlisting}
+\ic{shared_ptr<Buffer>(new Buffer(1024))} allocates the \ic{Buffer} object
+first (one heap allocation), and only then allocates a separate control
+block (a second heap allocation) to manage it. \ic{make_shared<Buffer>}
+allocates \textit{one single block} large enough for both the control
+block and the \ic{Buffer} object together, and constructs the object
+in-place inside it.
+\end{atlasdeepdive}
+
+\begin{center}
+\begin{tikzpicture}[
+    seg/.style={draw=atlasnavy, minimum height=0.9cm, font=\scriptsize, line width=0.7pt, align=center}
+]
+  \node[seg, fill=warnred!12, minimum width=2.1cm] (c1) at (0,1.2) {Control Block\\(allocation \#1)};
+  \node[seg, fill=warnred!12, minimum width=2.1cm] (o1) at (3.0,1.2) {Buffer object\\(allocation \#2)};
+  \node[font=\scriptsize\itshape, color=atlasgray] at (1.5,1.9) {shared\_ptr(new Buffer(...))};
+
+  \node[seg, fill=handsgreen!14, minimum width=4.3cm] (both) at (1.5,-0.7)
+       {Control Block \ + \ Buffer object \ (one allocation)};
+  \node[font=\scriptsize\itshape, color=atlasgray] at (1.5,0.0) {make\_shared<Buffer>(...)};
+\end{tikzpicture}
+\end{center}
+\FigCaption{One fewer allocation and better cache locality make
+\texttt{make\_shared} the default choice. Its one real trade-off: because
+object and control block share a single allocation, the object's memory
+cannot be released until \emph{both} the strong count and the weak count
+reach zero -- a long-lived \texttt{weak\_ptr} can keep a large object's
+memory pinned even after every owner has released it.}
+
+\subsection{Breaking Cycles: Atlas's Task Graph, Previewed}
+
+\ic{shared_ptr} has exactly one structural weakness, and it is worth
+seeing now because you will build the real version of this data structure
+in Chapter 35. Consider a task-graph node that owns its children and also
+keeps a pointer back to its parent:
+
+\ListingCaption{A reference-counting cycle that leaks -- neither node's
+destructor ever runs.}
+\begin{lstlisting}[style=cppstyle]
+class BuggyTaskNode {
+public:
+    std::vector<std::shared_ptr<BuggyTaskNode>> children;
+    std::shared_ptr<BuggyTaskNode> parent;  // PROBLEM: a second owner
+};
+\end{lstlisting}
+
+Once a parent's \ic{children} vector holds a \ic{shared_ptr} to a child,
+\textit{and} that child's \ic{parent} holds a \ic{shared_ptr} back, each
+node keeps the other's strong count above zero forever. Even after every
+external reference to the whole graph is gone, neither destructor ever
+runs: a genuine memory leak, silent and permanent, for as long as the
+program keeps running.
+
+The fix follows directly from what a \ic{weak_ptr} is for: only one
+direction of a cycle should be an \textit{owning} relationship.
+
+\ListingCaption{The corrected node: parents own children; children only
+observe their parent.}
+\begin{lstlisting}[style=cppstyle]
+#include <memory>
+#include <vector>
+#include <string>
+
+class TaskNode : public std::enable_shared_from_this<TaskNode> {
+public:
+    explicit TaskNode(std::string name) : name_(std::move(name)) {}
+
+    void addChild(const std::shared_ptr<TaskNode>& child) {
+        children_.push_back(child);          // this node OWNS its children
+        child->parent_ = weak_from_this();   // child only OBSERVES its parent
+    }
+
+    const std::string& name() const noexcept { return name_; }
+
+private:
+    std::string name_;
+    std::vector<std::shared_ptr<TaskNode>> children_;
+    std::weak_ptr<TaskNode> parent_;
+};
+\end{lstlisting}
+
+\ic{enable_shared_from_this<TaskNode>} is what makes
+\ic{weak_from_this()} possible: it lets an object that is already owned by
+a \ic{shared_ptr} safely obtain another smart pointer to itself, without
+ever creating a second, independent control block for the same object
+(which would cause the object to be destroyed twice). With the ownership
+direction fixed, the parent's destruction releases its \ic{children_}
+vector, which drops each child's strong count; once nothing external
+holds a child either, its count reaches zero and it is destroyed
+correctly, exactly following the acyclic ownership graph you will
+formalize as a real DAG executor in Chapter 35.
+
+\begin{center}
+\begin{forest}
+  for tree={draw=atlasnavy, rounded corners, l sep=15pt, s sep=9pt,
+            font=\scriptsize, align=center, line width=0.7pt, fill=atlaslight}
+  [{Do you need to share\\ownership of one object?}
+    [{No -- single owner}
+      [{Use \texttt{unique\_ptr}}, fill=noteblue!18]
+    ]
+    [{Yes -- multiple owners}
+      [{Could ownership\\form a cycle?}
+        [{No}
+          [{Use \texttt{shared\_ptr}\\on every edge}, fill=handsgreen!18]
+        ]
+        [{Yes (e.g.\\parent/child)}
+          [{Owning edges:\\\texttt{shared\_ptr}.\\Back-edges:\\\texttt{weak\_ptr}}, fill=deeppurple!16]
+        ]
+      ]
+    ]
+  ]
+\end{forest}
+\end{center}
+\FigCaption{A decision tree for choosing among C++'s ownership pointers.
+Reach for a raw, non-owning pointer or reference only when you are
+certain the observer's lifetime is strictly shorter than the owner's.}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=11.5cm, height=6cm,
+    ybar, bar width=22pt,
+    symbolic x coords={raw pointer,unique\_ptr,shared\_ptr (copy)},
+    xtick=data,
+    ylabel={Relative cost (illustrative units)},
+    ymin=0, ymax=5,
+    nodes near coords,
+    every node near coord/.append style={font=\scriptsize},
+    axis lines*=left,
+    enlarge x limits=0.3,
+    tick label style={font=\scriptsize},
+]
+\addplot[fill=noteblue!55] coordinates {(raw pointer,1) (unique\_ptr,1) (shared\_ptr (copy),3.5)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\FigCaption{Illustrative, not measured: a qualitative picture, not a
+benchmark. Dereferencing costs the same for all three -- there is no
+runtime overhead versus a raw pointer for either \texttt{unique\_ptr} or
+\texttt{shared\_ptr}. \emph{Copying} a \texttt{shared\_ptr}, however, must
+atomically increment the control block's strong count so it stays correct
+across threads, which costs measurably more than copying a raw pointer or
+moving a \texttt{unique\_ptr}. Always benchmark your own workload rather
+than trusting a rule of thumb.}
+
+\begin{atlasnote}
+A useful default for Atlas code, and for C++ generally: reach for a value
+type or a Rule-of-Zero wrapper first; if you need dynamic, polymorphic, or
+optionally-absent ownership, reach for \ic{unique_ptr}; reach for
+\ic{shared_ptr} only when ownership is \textit{genuinely} shared among
+parts of the program that cannot agree in advance on who outlives whom.
+Reach for a raw pointer only to \textit{observe} an object you know
+outlives the observer, never to own one.
+\end{atlasnote}
+
+\section{RAII for Synchronization: Lock Guards}
+
+RAII is not only for memory. Atlas's worker threads share data structures
+--- a task queue, a metrics counter, a connection pool --- protected by
+mutexes, and a mutex is a resource in exactly the sense this chapter has
+been using the word: it is acquired (locked) and must be released
+(unlocked), and forgetting the release is just as dangerous as forgetting
+a \ic{delete} or a \ic{close}. Chapter 5 covers concurrency in full depth;
+we introduce the RAII piece here because it is, structurally, nothing new.
+
+\ListingCaption{Manual locking (fragile) versus RAII locking (safe).}
+\begin{lstlisting}[style=cppstyle]
+std::mutex taskQueueMutex;
+
+void pushTaskUnsafe(Task t) {
+    taskQueueMutex.lock();
+    if (!validate(t)) {
+        return;                    // (*@\textcolor{warnred}{\textbf{mutex is never unlocked -- deadlock}}@*)
+    }
+    queue.push_back(std::move(t));
+    taskQueueMutex.unlock();
+}
+
+void pushTaskSafe(Task t) {
+    std::lock_guard<std::mutex> guard(taskQueueMutex); // locks now
+    if (!validate(t)) {
+        return;                    // guard's destructor still unlocks
+    }
+    queue.push_back(std::move(t));
+}   // guard's destructor unlocks here, on the normal path too
+\end{lstlisting}
+
+\ic{std::lock_guard}'s constructor locks the mutex it is given; its
+destructor unlocks it. That is the entire class. Every early return,
+every exception, every code path out of \ic{pushTaskSafe} runs the
+guard's destructor and releases the lock, for exactly the same structural
+reason \ic{FileHandle} always closes its descriptor. \ic{std::unique_lock}
+offers the same guarantee with more flexibility (it can be unlocked and
+relocked, or transferred), and \ic{std::scoped_lock} (C++17) extends the
+idea to \textit{multiple} mutexes at once, locking all of them together
+using a deadlock-avoiding algorithm.
+
+\begin{center}
+\begin{tikzpicture}[
+    ev/.style={draw=atlasnavy, fill=atlaslight, minimum height=0.85cm, minimum width=2.5cm, font=\scriptsize, align=center, line width=0.7pt},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, atlasnavy}
+]
+  \node[ev, fill=noteblue!18] (l1) at (0,0)   {guard constructed\\mutex locked};
+  \node[ev] (l2) at (3.4,0) {critical section\\runs};
+  \node[ev, fill=warnred!18] (l3) at (6.8,0.8) {exception\\thrown};
+  \node[ev, fill=handsgreen!18] (l4) at (6.8,-0.8) {block ends\\normally};
+  \node[ev, fill=deeppurple!16] (l5) at (10.2,0) {guard destroyed\\mutex unlocked};
+  \draw[arrow] (l1)--(l2); \draw[arrow] (l2)--(l3); \draw[arrow] (l2)--(l4);
+  \draw[arrow] (l3)--(l5); \draw[arrow] (l4)--(l5);
+\end{tikzpicture}
+\end{center}
+\FigCaption{Identical shape to Figure~1.5's RAII timeline, because it is
+the same idiom applied to a different resource. Once you recognize this
+pattern, you will see it everywhere in well-written C++.}
+
+\section{C++20's \texttt{std::span}: Non-Owning Views}
+
+Every RAII type so far has \textit{owned} something. Atlas's execution
+engine also needs the opposite: a way to hand a function a \textit{view}
+into a buffer someone else owns, without copying the data and without
+taking on any ownership responsibility at all. Copying a multi-gigabyte
+task buffer just to let a function read it would be disastrous for both
+memory and latency. C++20's \ic{std::span<T>} is exactly this: a
+lightweight, non-owning view consisting of nothing more than a pointer and
+a length.
+
+\begin{center}
+\begin{tikzpicture}[
+    box/.style={draw=atlasnavy, minimum height=0.8cm, font=\scriptsize, line width=0.7pt},
+]
+  \node[box, fill=handsgreen!16, minimum width=6.6cm] (buf) at (0,0) {owning \ic{std::vector<std::byte>} (allocates and frees the memory)};
+  \node[box, fill=noteblue!16, minimum width=2.6cm, minimum height=0.55cm] (span) at (-1.2,-1.3) {\ic{std::span} = \{ptr, len\}};
+  \draw[-{Stealth[length=2.2mm]}, thick] (span.north) -- ++(0,0.15) -| ($(buf.south)+(-1.5,0)$);
+\end{tikzpicture}
+\end{center}
+\FigCaption{A \texttt{span} contributes zero ownership and zero copying --
+it is only ever a cheap, two-word reference to memory that something else
+is responsible for keeping alive.}
+
+\ListingCaption{A function that processes an Atlas buffer through a
+\texttt{span}, working identically whether the caller passes a
+\texttt{vector}, a raw array, or a \texttt{unique\_ptr}-backed buffer.}
+\begin{lstlisting}[style=cppstyle]
+#include <span>
+#include <cstddef>
+#include <numeric>
+
+std::size_t checksum(std::span<const std::byte> data) {
+    return std::accumulate(data.begin(), data.end(), std::size_t{0},
+        [](std::size_t acc, std::byte b) { return acc + std::to_integer<std::size_t>(b); });
+}
+
+std::vector<std::byte> vec(4096);
+checksum(vec);                       // implicit conversion, zero copies
+
+std::byte raw[128];
+checksum(raw);                       // works for a plain array too
+\end{lstlisting}
+
+\begin{atlaswarning}
+A \ic{span} does not extend, and has no opinion about, the lifetime of the
+memory it views. Two footguns follow directly from this: returning a
+\ic{span} that views a local variable produces a dangling span the moment
+the function returns, for exactly the reason Section~1.2 warned about
+dangling references in general; and holding a \ic{span} over a
+\ic{vector}'s contents across a call to \ic{push_back} or \ic{resize} can
+leave the span dangling too, because reallocation (Section~1.7's growth
+diagram) may move every element to an entirely new block, invalidating any
+pointer, iterator, or span that referred to the old one.
+\end{atlaswarning}
+
+\section{Hands-On Tutorial: Building \texttt{AtlasArena}}
+
+\begin{atlashandson}
+Every idiom in this chapter converges here. Atlas dispatches enormous
+numbers of small, short-lived tasks, and each one typically needs a modest
+amount of scratch memory that is entirely done with by the time the task
+finishes. Routing every one of those small allocations through the
+general-purpose heap allocator (Section~1.4) would mean paying allocator
+overhead, and risking fragmentation, thousands of times per second. The
+standard answer is an \textbf{arena} (or \textbf{bump}) \textbf{allocator}:
+reserve one large block up front, hand out slices of it by simply
+advancing an offset, and free the \textit{entire} block at once when the
+task is done --- trading fine-grained \ic{free} calls for a single bulk
+release. This is the direct ancestor of the allocator you will
+productionize in Chapter 34.
+
+\textbf{Step 1: The class shape.} \ic{AtlasArena} owns one heap block
+(RAII, Section~1.5), is non-copyable but movable (Rule of Five,
+Section~1.6, because it directly owns a raw resource), and exposes an
+\ic{allocate} method plus a \ic{reset} method for reuse.
+
+\ListingCaption{\texttt{AtlasArena} -- a minimal, correct bump allocator.}
+\begin{lstlisting}[style=cppstyle]
+#include <cstddef>
+#include <cstdlib>
+#include <new>
+
+class AtlasArena {
+public:
+    explicit AtlasArena(std::size_t capacityBytes)
+        : capacity_(capacityBytes),
+          buffer_(static_cast<std::byte*>(std::malloc(capacityBytes))),
+          offset_(0)
+    {
+        if (!buffer_) { throw std::bad_alloc{}; }
+    }
+
+    AtlasArena(const AtlasArena&)            = delete;
+    AtlasArena& operator=(const AtlasArena&) = delete;
+
+    AtlasArena(AtlasArena&& other) noexcept
+        : capacity_(other.capacity_), buffer_(other.buffer_), offset_(other.offset_)
+    {
+        other.buffer_   = nullptr;
+        other.capacity_ = 0;
+        other.offset_   = 0;
+    }
+
+    AtlasArena& operator=(AtlasArena&& other) noexcept {
+        if (this != &other) {
+            std::free(buffer_);
+            capacity_ = other.capacity_;
+            buffer_   = other.buffer_;
+            offset_   = other.offset_;
+            other.buffer_   = nullptr;
+            other.capacity_ = 0;
+            other.offset_   = 0;
+        }
+        return *this;
+    }
+
+    ~AtlasArena() { std::free(buffer_); }
+
+    void* allocate(std::size_t size, std::size_t alignment = alignof(std::max_align_t)) {
+        void*       ptr       = buffer_ + offset_;
+        std::size_t spaceLeft = capacity_ - offset_;
+
+        void* aligned = std::align(alignment, size, ptr, spaceLeft);
+        if (!aligned) {
+            throw std::bad_alloc{};   // arena exhausted
+        }
+
+        offset_ = capacity_ - spaceLeft + size;
+        return aligned;
+    }
+
+    void reset() noexcept { offset_ = 0; }   // reuse for the next task, no syscall
+
+    std::size_t used()     const noexcept { return offset_; }
+    std::size_t capacity() const noexcept { return capacity_; }
+
+private:
+    std::size_t capacity_;
+    std::byte*  buffer_;
+    std::size_t offset_;
+};
+\end{lstlisting}
+
+\textbf{Step 2: Tear it down.}
+
+\begin{itemize}[itemsep=3pt]
+\item The constructor reserves \ic{capacityBytes} via \ic{std::malloc}
+      (raw bytes, no construction -- exactly the malloc/new distinction
+      from Section~1.4) and initializes \ic{offset_} to zero: nothing has
+      been handed out yet.
+\item The move constructor and move assignment operator follow the
+      ``steal, then neutralize'' pattern from Listing~1.9's \ic{Buffer}
+      exactly: \ic{other}'s pointer is taken, and \ic{other} is left in a
+      state whose destructor (\ic{std::free(nullptr)}) is a guaranteed
+      no-op.
+\item \ic{allocate} is the interesting part. \ic{std::align(alignment,
+      size, ptr, spaceLeft)} advances \ic{ptr} forward only as far as
+      needed to satisfy \ic{alignment}, and reduces \ic{spaceLeft} by
+      however many bytes it skipped to get there. If the requested
+      \ic{size} could not possibly fit in what remains, it returns
+      \ic{nullptr} instead, which we turn into a thrown \ic{std::bad_alloc}
+      -- exactly the exception-based failure signal \ic{new} itself uses.
+\item Work through the arithmetic with real numbers: suppose
+      \ic{capacity_ = 100} and \ic{offset_ = 10} when we ask for an
+      \ic{8}-byte, \ic{8}-byte-aligned value. \ic{ptr} starts at
+      \ic{buffer_ + 10} and \ic{spaceLeft} starts at \ic{90}. Suppose the
+      address at offset 10 needs 2 bytes of padding to reach an 8-byte
+      boundary: after \ic{std::align}, \ic{ptr} becomes \ic{buffer_ + 12}
+      and \ic{spaceLeft} becomes \ic{88} (reduced only by the 2 padding
+      bytes, not yet by \ic{size}). The next line computes
+      \ic{capacity_ - spaceLeft + size = 100 - 88 + 8 = 20} -- exactly
+      \ic{10 (old offset) + 2 (padding) + 8 (size)}, which is precisely
+      where the \textit{next} allocation must begin.
+\item \ic{reset()} does the entire job of freeing every allocation the
+      arena has ever handed out, in one instruction, by simply moving
+      \ic{offset_} back to zero. No destructors run for the objects that
+      were carved out of the arena (this is a deliberate limitation of a
+      bump allocator: it is for trivially-destructible scratch data, such
+      as raw buffers and POD structs, not for types that own their own
+      resources) -- but no individual \ic{free} calls are needed either.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[
+    seg/.style={draw=atlasnavy, minimum height=1.0cm, font=\scriptsize, line width=0.7pt, align=center}
+]
+  \node[seg, fill=warnred!20, minimum width=1.7cm] (u1) at (0,0.9) {int a\\(4 bytes)};
+  \node[seg, fill=warnred!20, minimum width=2.6cm] (u2) at (2.15,0.9) {double b\\(8 bytes, aligned)};
+  \node[seg, fill=white, dashed, minimum width=5.5cm] (free1) at (6.15,0.9) {free space};
+  \node[font=\scriptsize\itshape, color=atlasgray] at (4.6,1.65) {after two allocations};
+
+  \node[seg, fill=warnred!20, minimum width=1.7cm] (v1) at (0,-0.7) {int a};
+  \node[seg, fill=warnred!20, minimum width=2.6cm] (v2) at (2.15,-0.7) {double b};
+  \node[seg, fill=white, dashed, minimum width=5.5cm] (free2) at (6.15,-0.7) {entire block free again};
+  \node[font=\scriptsize\itshape, color=atlasgray] at (4.6,0.05) {after \texttt{reset()} -- one instruction, zero syscalls};
+\end{tikzpicture}
+\end{center}
+\FigCaption{The bump pointer advances left to right as allocations are
+handed out; \texttt{reset()} snaps it back to the start in constant time,
+regardless of how many allocations were made in between.}
+
+\textbf{Step 3: Use it.}
+
+\ListingCaption{Exercising \texttt{AtlasArena} end to end.}
+\begin{lstlisting}[style=cppstyle]
+#include <iostream>
+
+int main() {
+    AtlasArena arena(1024);   // one scratch arena for one task
+
+    auto* a = static_cast<int*>(arena.allocate(sizeof(int), alignof(int)));
+    *a = 42;
+
+    auto* b = static_cast<double*>(arena.allocate(sizeof(double), alignof(double)));
+    *b = 3.14159;
+
+    std::cout << "int: " << *a << ", double: " << *b << '\n';
+    std::cout << "used " << arena.used() << " / " << arena.capacity() << " bytes\n";
+
+    arena.reset();            // ready for the next task, instantly
+}   // arena's destructor runs here: one std::free() releases everything
+\end{lstlisting}
+
+Notice what is \textit{absent}: there is no \ic{delete a;}, no \ic{delete
+b;}, and no explicit call to free the arena's block at all. RAII on
+\ic{arena} guarantees that block is released exactly once, at the closing
+brace, regardless of how \ic{main} exits -- and every allocation made
+through it was handed out with a single pointer-arithmetic operation
+rather than a full heap-allocator call.
+
+\textbf{Try it yourself.} Extend \ic{AtlasArena} with a
+\textit{checkpoint/rewind} pair: a method that returns the current
+\ic{offset_} as an opaque token, and a second method that resets
+\ic{offset_} back to a previously-returned token. This lets a caller
+bulk-free just the allocations made \textit{since} the checkpoint, rather
+than the entire arena -- useful when one task makes a nested sub-call
+that needs its own short-lived scratch space. Think carefully about what
+should happen if a caller tries to rewind to a checkpoint from a
+\textit{different} arena instance.
+\end{atlashandson}
+
+\section{Common Pitfalls: A Checklist}
+
+Before moving on, consolidate the failure modes this chapter has covered
+--- and add the few remaining classics you will meet in real code.
+
+\begin{itemize}[itemsep=4pt]
+\item \textbf{Dangling references and pointers.} Returning a pointer or
+      reference to an automatic-storage local (Section~1.2), or holding a
+      \ic{span} over memory that gets freed or reallocated (Section~1.10).
+\item \textbf{Iterator, pointer, and reference invalidation.} Operations
+      that grow a \ic{std::vector} beyond its current capacity (Section~1.7)
+      may relocate every element, invalidating every iterator, pointer,
+      and reference into the old storage -- even ones that look
+      unrelated to the specific element you inserted.
+\item \textbf{Use-after-move.} A moved-from object (Section~1.6) is left
+      in a valid but unspecified state -- safe to destroy or reassign, but
+      its \textit{value} should not be relied upon. Using it as though it
+      still held its original contents is a logic bug, not undefined
+      behavior, but a bug all the same.
+\item \textbf{Object slicing.} Assigning a derived-class object to a
+      base-class object \textit{by value} copies only the base portion,
+      silently discarding derived data and derived behavior. Polymorphic
+      types should be passed and stored by reference or by pointer (ideally
+      a smart one), never sliced by value.
+\item \textbf{Self-assignment bugs.} A hand-written \ic{operator=} that
+      does not handle \ic{a = a;} correctly can free a resource before it
+      finishes using it. Copy-and-swap (Section~1.6) sidesteps this
+      entirely, which is one more reason to prefer it over a hand-rolled
+      assignment operator.
+\item \textbf{\texttt{shared\_ptr} reference cycles.} Two objects holding
+      owning \ic{shared_ptr}s to each other never reach a strong count of
+      zero (Section~1.8). Break cycles with \ic{weak_ptr} on whichever
+      direction is conceptually ``the back edge.''
+\end{itemize}
+
+\section{Chapter Summary}
+
+\begin{itemize}[itemsep=3pt]
+\item A process's address space is organized into text, data, BSS, heap,
+      and stack regions; every variable's storage duration --- automatic,
+      static, thread, or dynamic --- determines exactly when it is created
+      and destroyed.
+\item The stack is a true stack of call frames; allocating on it is
+      essentially free, but its lifetime is strictly scoped and its total
+      size is finite.
+\item The heap gives you flexible, long-lived allocations at the cost of
+      manual bookkeeping; \ic{new}/\ic{delete} layer construction and
+      destruction on top of \ic{malloc}/\ic{free}.
+\item RAII binds a resource's lifetime to an object's lifetime, so the
+      language's guaranteed destructor calls become guaranteed cleanup,
+      even across exceptions.
+\item The Rule of Five is for the small set of types that own a raw
+      resource directly; the Rule of Zero -- composing already-correct
+      RAII members -- should be your default for everything else.
+\item Value categories (lvalue, xvalue, prvalue, glvalue, rvalue)
+      determine whether a copy or a move happens; \ic{std::move} is a cast,
+      not an action, and \ic{noexcept} on your move operations is what lets
+      \ic{std::vector} actually use them during reallocation.
+\item \ic{unique_ptr}, \ic{shared_ptr}, and \ic{weak_ptr} automate RAII for
+      dynamic ownership; \ic{span} provides a zero-cost, non-owning view
+      for code that needs to read memory without owning it.
+\item An arena allocator trades individual, fine-grained \ic{free} calls
+      for a single bulk release, and is the right tool whenever many
+      short-lived allocations share one lifetime -- exactly Atlas's
+      per-task scratch-memory pattern.
+\end{itemize}
+
+\TableCaption{Quick-reference: choosing a memory strategy.}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{9.4cm}@{}}
+\toprule
+\textbf{Situation} & \textbf{Reach for} \\
+\midrule
+Fixed-size, scope-bound data & An automatic-storage local variable \\
+\addlinespace
+Single, clear owner, dynamic lifetime & \texttt{unique\_ptr} \\
+\addlinespace
+Ownership genuinely shared, no single owner outlives the rest & \texttt{shared\_ptr} \\
+\addlinespace
+An observing back-reference that must not keep its target alive & \texttt{weak\_ptr} \\
+\addlinespace
+Read-only or read/write access without ownership & \texttt{span} (or a plain reference for a single object) \\
+\addlinespace
+Many short-lived allocations, one shared lifetime & An arena / bump allocator \\
+\addlinespace
+A C-style resource with its own acquire/release API & \texttt{unique\_ptr} with a custom deleter, or a hand-written RAII wrapper \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Exercises}
+
+\begin{enumerate}[itemsep=4pt]
+\item Draw the address-space diagram (Figure~1.1) from memory, labeling
+      which of the four storage durations lives in each region.
+\item Write a Rule-of-Five class \ic{PosixSocket} that wraps a socket file
+      descriptor, then rewrite it a second time following the Rule of
+      Zero using a \ic{unique_ptr} with a custom deleter. Which version
+      would you rather maintain, and why? (You will use whichever you
+      prefer again in Chapter 10.)
+\item Extend \ic{AtlasArena} with the checkpoint/rewind feature described
+      at the end of Section~1.11, and write a small test program that
+      allocates, checkpoints, allocates more, rewinds, and confirms the
+      arena's \ic{used()} value returns to what it was at the checkpoint.
+\item Draw the \ic{shared_ptr}/\ic{weak_ptr} ownership graph for a
+      five-node task graph in which node A depends on B and C, and both B
+      and C depend on D, which depends on E. Mark every edge as either an
+      owning edge or an observing edge.
+\item Take the \ic{BuggyBuffer} class from Listing~1.7 and use it exactly
+      as \ic{demonstrateBug()} does, but compile it with a sanitizer
+      enabled (\texttt{-fsanitize=address}). Read the sanitizer's report
+      of the double free and match each line of its output to the specific
+      statement in this chapter that caused it.
+\end{enumerate}
+
+\section{Further Reading}
+
+\begin{itemize}[itemsep=3pt]
+\item The C++ Core Guidelines (particularly the sections on resource
+      management and lifetime safety), maintained by Bjarne Stroustrup and
+      Herb Sutter.
+\item \textit{Effective Modern C++} by Scott Meyers, especially its
+      chapters on smart pointers, move semantics, and \ic{auto} deduction.
+\item cppreference.com's pages on value categories, \ic{std::align}, and
+      the smart pointer class templates, for the precise, current wording
+      of guarantees this chapter simplified for teaching purposes.
+\item The ISO C++ standard itself, sections \texttt{[basic.life]} (object
+      lifetime), \texttt{[class.copy.ctor]} and \texttt{[class.copy.assign]}
+      (the special member functions), and \texttt{[basic.lval]} (value
+      categories), for the authoritative rules behind everything in this
+      chapter.
+\end{itemize}
+
+
+
+% ---------------------------------------------------------------------------
+\chapter{The Python Fluency Stack: Idioms, Internals, and Performance}
+\textit{This chapter builds Python mastery from the ground up: the object
+model and reference counting, generators and iterators, the descriptor
+protocol, \texttt{asyncio} and cooperative concurrency, packaging, typing,
+and profiling. It closes by writing the CPython/C++ boundary layer that
+will later host the Atlas Python SDK.}
+
+\chapter{Template Metaprogramming and Generic Design}
+\textit{Covers function and class templates from first principles, template
+argument deduction, specialization, variadic templates and parameter packs,
+\texttt{constexpr} and compile-time evaluation, CRTP, and policy-based
+design --- the generic-programming toolkit Atlas's core data structures
+depend on.}
+
+\chapter{Advanced Memory Architectures and Custom Allocation}
+\textit{Extends Chapter 1 into allocator design: the C++ Allocator concept,
+pool and slab allocators, alignment and false sharing, NUMA-aware
+allocation, and huge pages --- laying groundwork for Atlas's production
+allocators in Part VI.}
+
+\chapter{Concurrency and Parallelism in Modern C++}
+\textit{A rigorous treatment of \texttt{std::thread}, the C++ memory model's
+atomics and ordering guarantees, lock-free data structures, thread pools,
+\texttt{std::future}/\texttt{std::async}, and the false-sharing and
+contention pitfalls that dominate real-world multithreaded performance.}
+
+\chapter{Concepts, Constraints, and the Ranges Library}
+\textit{Introduces C++20 concepts as a replacement for SFINAE-based
+constraints, constraint composition, the ranges library and views, and how
+concepts make Atlas's generic executor interfaces both safer and more
+readable.}
+
+\part{Core Primitives}
+
+\chapter{Operating Systems Internals: Processes, Threads, and Scheduling}
+\textit{From \texttt{fork}/\texttt{exec} to the CFS scheduler: process vs.\
+thread creation cost, context switches, scheduling classes, priorities, and
+CPU affinity as they affect a compute engine's tail latency.}
+
+\chapter{Virtual Memory, Paging, and Kernel Memory Management}
+\textit{Page tables, TLBs, page faults, \texttt{mmap}, copy-on-write, and
+huge pages, connecting the hardware memory management unit to the address
+space diagrams introduced in Chapter 1.}
+
+\chapter{Linux Inter-Process Communication}
+\textit{Pipes, FIFOs, POSIX shared memory, message queues, and Unix domain
+sockets, compared on latency, throughput, and complexity for passing large
+buffers between Atlas worker processes on one host.}
+
+\chapter{Networking Foundations: TCP, UDP, and gRPC}
+\textit{The TCP handshake and congestion control, when UDP is the right
+choice, and how gRPC layers HTTP/2 framing and Protocol Buffers on top to
+give Atlas a typed, streaming RPC transport.}
+
+\chapter{Database Internals: Storage Engines and Query Execution}
+\textit{Buffer pools, write-ahead logging, query planning, and the
+execution-engine models (Volcano/iterator vs.\ vectorized) that inform
+Atlas's own task-execution engine.}
+
+\chapter{B-Trees, LSM-Trees, and the Physics of Storage}
+\textit{Builds B-trees and log-structured merge trees from scratch,
+comparing read/write/space amplification trade-offs relevant to Atlas's
+checkpoint and metadata stores.}
+
+\part{Backend and Data Engineering}
+
+\chapter{Building APIs with FastAPI}
+\textit{Async request handling, dependency injection, and Pydantic
+validation, used to build the control-plane API that will front the Atlas
+cluster manager.}
+
+\chapter{Redis: In-Memory Data Structures at Scale}
+\textit{Redis's core data structures, persistence modes, and pub/sub, used
+for Atlas's cluster metadata cache and lightweight coordination.}
+
+\chapter{Kafka and the Log-Structured Backbone}
+\textit{Partitions, consumer groups, and exactly-once semantics, forming the
+event backbone that will carry Atlas task-status and lineage events.}
+
+\chapter{Apache Arrow and Columnar Memory}
+\textit{The Arrow columnar format and zero-copy IPC, which Atlas adopts as
+its canonical in-memory representation for tabular task data.}
+
+\chapter{Parquet and Efficient Data-at-Rest Storage}
+\textit{Column chunks, row groups, dictionary and run-length encoding, and
+predicate pushdown for Atlas's durable dataset format.}
+
+\chapter{Spark, RDDs, and Partitioning Strategies}
+\textit{RDD lineage and lazy evaluation, shuffle mechanics, and partitioning
+strategies, studied as prior art for Atlas's own task-graph scheduler.}
+
+\chapter{Stream Processing Architectures}
+\textit{Windowing, watermarks, and exactly-once processing guarantees for
+unbounded data, extending Atlas's execution model beyond batch tasks.}
+
+\part{Distributed Systems}
+
+\chapter{RPC Frameworks and Protocol Buffers}
+\textit{Schema evolution, wire encoding, and streaming RPC patterns that
+define how Atlas nodes talk to one another.}
+
+\chapter{Consensus I: Paxos}
+\textit{Basic Paxos and Multi-Paxos derived from first principles, as the
+theoretical foundation for Atlas's leader-election and metadata-replication
+protocol.}
+
+\chapter{Consensus II: Raft and Leader Election}
+\textit{Raft's leader election, log replication, and safety arguments,
+implemented as the consensus core of the Atlas control plane.}
+
+\chapter{CAP, PACELC, and the Physics of Distributed Consistency}
+\textit{The CAP theorem and its practical successor PACELC, used to justify
+Atlas's specific consistency trade-offs under partition and under normal
+operation.}
+
+\chapter{Vector Clocks and Causality}
+\textit{Lamport timestamps and vector clocks for reasoning about causality
+and concurrent events across Atlas's distributed workers.}
+
+\chapter{Task Graphs and the MapReduce Model}
+\textit{DAG scheduling theory and the MapReduce programming model, the
+direct conceptual ancestor of the Atlas DAG executor built in Part VI.}
+
+\chapter{Distributed Schedulers}
+\textit{Centralized, two-level, and shared-state scheduler architectures
+(drawing on Borg, Mesos, and Kubernetes) that shape Atlas's own scheduler
+design.}
+
+\part{Machine Learning and AI Infrastructure}
+
+\chapter{MLflow and Experiment Tracking}
+\textit{Experiment tracking, model registries, and reproducibility
+practices Atlas's ML workloads will rely on.}
+
+\chapter{TensorRT and Inference Optimization}
+\textit{Kernel fusion, quantization, and graph optimization for
+low-latency inference on Atlas's GPU workers.}
+
+\chapter{The Triton Inference Server Architecture}
+\textit{Dynamic batching, model ensembles, and multi-framework backends as
+a blueprint for Atlas's own inference-serving tasks.}
+
+\chapter{Serving Transformers at Scale}
+\textit{KV-caching, continuous batching, and tensor/pipeline parallelism
+for transformer inference workloads scheduled by Atlas.}
+
+\chapter{LLM Agents and Orchestration}
+\textit{Tool-calling, planning loops, and multi-agent orchestration
+patterns, framed as just another class of Atlas task graph.}
+
+\chapter{GPU Scheduling and Resource Management}
+\textit{CUDA streams, MIG partitioning, and fractional GPU scheduling
+policies for Atlas's heterogeneous resource manager.}
+
+\part{Building Atlas}
+
+\chapter{The Atlas Thread Pool}
+\textit{Combines Chapters 4 and 5's concurrency primitives into Atlas's
+production work-stealing thread pool.}
+
+\chapter{Custom Allocators for Atlas}
+\textit{Productionizes the arena allocator from Chapter 1 and the pool
+allocators from Chapter 4 into Atlas's tiered memory subsystem.}
+
+\chapter{The Atlas DAG Executor}
+\textit{Combines Part IV's task-graph and consensus material into Atlas's
+fault-tolerant distributed DAG executor.}
+
+\chapter{The Atlas Python SDK}
+\textit{Exposes the C++ engine to Python using the boundary layer built in
+Chapter 2, with a task-graph-construction API modeled on the systems studied
+in Part III.}
+
+\chapter{Atlas v1.0: Integration and Release}
+\textit{Integration testing, benchmarking methodology, and the release
+checklist for Atlas v1.0.}
+
+\end{document}
